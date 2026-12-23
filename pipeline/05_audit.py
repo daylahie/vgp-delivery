@@ -77,6 +77,8 @@ def main():
     errs, warns, info = [], [], []
 
     for r in rows:
+        if r["type"] == "ham":   # miệng dốc hầm, không gắn với khối nhà nào
+            continue
         p = s2.xy((float(r["lobby_lat"]), float(r["lobby_lon"])))
         own = polys.get(r["id"])
         if not own:

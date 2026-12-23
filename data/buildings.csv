@@ -1,8 +1,8 @@
 ﻿id,name,zone,type,lobby_lat,lobby_lon,aliases,note,is_depot,lobby_src,verified
-GH1,Tòa GH1,Glory Heights,cao_tang,10.8434844,106.8419309,,,0,ban_ve,1
-GH2,Tòa GH2,Glory Heights,cao_tang,10.8434923,106.8410782,,,0,ban_ve,1
+GH1,Tòa GH1,Glory Heights,cao_tang,10.8434525,106.8419173,,,0,ban_ve,1
+GH2,Tòa GH2,Glory Heights,cao_tang,10.8435021,106.8410557,,,0,ban_ve,1
 GH3,Tòa GH3,Glory Heights,cao_tang,10.8447733,106.8412835,,,0,ban_ve,1
-GH5,Tòa GH5,Glory Heights,cao_tang,10.8450858,106.8421568,,Vị trí sảnh chưa chắc chắn,0,ban_ve,1
+GH5,Tòa GH5,Glory Heights,cao_tang,10.8448449,106.8420691,,,0,ban_ve,1
 GH6,Tòa GH6,Glory Heights,cao_tang,10.8442526,106.8422167,,,0,ban_ve,1
 LUM-A,Lumière Boulevard – Tower A,Lumière Boulevard,cao_tang,10.8404339,106.8395136,Lumiere A;Lumière A,,0,ban_ve,1
 LUM-B,Lumière Boulevard – Tower B,Lumière Boulevard,cao_tang,10.8397488,106.8401548,Lumiere B;Lumière B,,0,ban_ve,1
@@ -55,14 +55,14 @@ S1.03,Tòa S1.03,The Rainbow,cao_tang,10.8383050,106.8303336,S103;S1-03,,0,ban_v
 S1.05,Tòa S1.05,The Rainbow,cao_tang,10.8391450,106.8304935,S105;S1-05,,0,ban_ve,1
 S1.06,Tòa S1.06,The Rainbow,cao_tang,10.8387130,106.8311633,S106;S1-06,,0,ban_ve,1
 S1.07,Tòa S1.07,The Rainbow,cao_tang,10.8372353,106.8314148,S107;S1-07,,0,ban_ve,1
-S2.01,Tòa S2.01,The Rainbow,cao_tang,10.8377880,106.8319939,S201;S2-01,,0,ban_ve,1
+S2.01,Tòa S2.01,The Rainbow,cao_tang,10.8377049,106.8317672,S201;S2-01,,0,ban_ve,1
 S2.02,Tòa S2.02,The Rainbow,cao_tang,10.8386260,106.8318087,S202;S2-02,,0,ban_ve,1
 S2.03,Tòa S2.03,The Rainbow,cao_tang,10.8385564,106.8325365,S203;S2-03,,0,ban_ve,1
 S2.05,Tòa S2.05,The Rainbow,cao_tang,10.8377214,106.8327394,S205;S2-05,,0,ban_ve,1
-S3.01,Tòa S3.01,The Rainbow,cao_tang,10.8390471,106.8338734,S301;S3-01,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,ban_ve,1
-S3.02,Tòa S3.02,The Rainbow,cao_tang,10.8395376,106.8343074,S302;S3-02,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,ban_ve,1
-S3.03,Tòa S3.03,The Rainbow,cao_tang,10.8387507,106.8347411,S303;S3-03,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,1,ban_ve,1
-S3.05,Tòa S3.05,The Rainbow,cao_tang,10.8382889,106.8343044,S305;S3-05,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,0,ban_ve,1
+S3.01,Tòa S3.01,The Rainbow,cao_tang,10.8390471,106.8338734,S301;S3-01,,0,ban_ve,1
+S3.02,Tòa S3.02,The Rainbow,cao_tang,10.8395376,106.8343074,S302;S3-02,,0,ban_ve,1
+S3.03,Tòa S3.03,The Rainbow,cao_tang,10.8387507,106.8347411,S303;S3-03,,1,ban_ve,1
+S3.05,Tòa S3.05,The Rainbow,cao_tang,10.8382889,106.8343044,S305;S3-05,,0,ban_ve,1
 S5.01,Tòa S5.01,The Rainbow,cao_tang,10.8402172,106.8369905,S501;S5-01,"Tòa đôi, có 2 sảnh ở hai bên hõm giữa",0,ban_ve,1
 S5.02,Tòa S5.02,The Rainbow,cao_tang,10.8411397,106.8371674,S502;S5-02,,0,ban_ve,1
 S5.03,Tòa S5.03,The Rainbow,cao_tang,10.8408742,106.8378213,S503;S5-03,,0,ban_ve,1
@@ -70,3 +70,5 @@ BS7,Tòa BS7,The Tropical,cao_tang,10.8457010,106.8425732,,,0,ban_ve,1
 BS8,Tòa BS8,The Tropical,cao_tang,10.8461410,106.8415941,,,0,ban_ve,1
 BS9,Tòa BS9,The Tropical,cao_tang,10.8473250,106.8420029,,,0,ban_ve,1
 BS10,Tòa BS10,The Tropical,cao_tang,10.8469077,106.8426457,,,0,ban_ve,1
+Hầm S3.03,Dốc hầm xe phía nam (S3.03–S3.05),,ham,10.8382410,106.8347620,,,0,osm_diem,1
+Hầm S3.01,Dốc hầm xe phía bắc (S3.01–S3.02),,ham,10.8394920,106.8338840,,,0,osm_diem,1

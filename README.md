@@ -41,9 +41,9 @@ Chạy lại script không làm mất dòng đã kiểm tra, dòng chỉnh tay v
 ### Nguồn vị trí sảnh
 
 Từ 23/12/2026, sảnh lấy theo **lối vào trên bản vẽ mặt bằng** của từng tòa (đăng trên vinhomesgpark.vn), đưa lên toạ độ bằng cách
-khớp hình khối trong bản vẽ với khối nhà OSM. Nguồn và độ khớp của từng tòa ghi ở `raw/entrances_report.txt`. Điểm chưa chắc: GH5.
+khớp hình khối trong bản vẽ với khối nhà OSM. Nguồn và độ khớp của từng tòa ghi ở `raw/entrances_report.txt`. Điểm cần xác nhận tại chỗ: S2.01 (đông hay tây).
 Bản vẽ là thiết kế, thực tế có thể khác; sửa trên điện thoại bằng nút "Sửa vị trí" khi đang giao, app cũng tự học từ các lần
-bấm "Đã giao xong" (từ 3 lần, lấy trung vị). Để đưa các vị trí đó vào dữ liệu gốc:
+bấm "Đã giao xong" (từ 4 lần, lấy trung vị, và chỉ khi lệch hẳn từ 30 m vì sảnh theo bản vẽ chính xác hơn GPS). Để đưa các vị trí đó vào dữ liệu gốc:
 
 ```bash
 # Điện thoại: Cài đặt → Nâng cao → Sao lưu ra file
@@ -82,7 +82,7 @@ sh pipeline/build_all.sh      # chạy lại 02 --check, 05 (kiểm tra chéo), 
   khối lớn không tên (nghi tòa còn thiếu) được báo. Có lỗi thì `build_all.sh` dừng. Báo cáo ở `raw/audit_report.txt`.
 - Khối OSM chưa gắn tên nhưng đã xác định được mã (vd. S5.02) khai trong `MANUAL_IDS` ở `pipeline/02_build_buildings.py`.
 - Cổng ra vào hầm xe (các tòa dùng chung một hầm) khai trong `GATES` ở `pipeline/04_build_matrix.py`
-  (hiện là `S3.03`, `S3.01`; mục đầu là điểm xuất phát mặc định). App thử mọi cặp cổng đi/về và chọn cặp ngắn nhất;
+  (xe máy: hai miệng dốc hầm `Hầm S3.03`, `Hầm S3.01`, là các dòng `type=ham` trong `buildings.csv`; đi bộ: sảnh `S3.03`, `S3.01`; mục đầu là mặc định). App thử mọi cặp cổng đi/về và chọn cặp ngắn nhất;
   nút "Đổi cổng" trong màn lộ trình cho chọn tay, Cài đặt có công tắc "Tự chọn / Chỉ S3.03".
 
 - `app/data/data.json`: danh sách tòa, ma trận 2 chế độ, hình dạng tuyến, lớp nền bản đồ (~0,6 MB).

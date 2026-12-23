@@ -50,11 +50,18 @@
   }
 
   class Router {
-    /** graph = {n: polyline các nút, e: [u, v, …]}; u âm (−u−1) là cạnh một chiều u→v. */
-    constructor(graph) {
+    /**
+     * graph = {n: polyline các nút, e: [u, v, …]}; u âm (−u−1) là cạnh một chiều u→v.
+     * rings = khối nhà [[[lat, lon], …], …]: sảnh không được nối vào đường bằng đoạn đi xuyên nhà (giống 03_build_graph.py).
+     */
+    constructor(graph, rings) {
       this.nodes = decode6(graph.n);
       this.kx = Math.cos(this.nodes[0][0] * Math.PI / 180) * 111320;
       this.xy = this.nodes.map(p => this.toXY(p));
+      this.rings = (rings || []).map(r => {
+        const g = r.map(p => this.toXY(p)), x = g.map(p => p[0]), y = g.map(p => p[1]);
+        return {g, x0: Math.min(...x), x1: Math.max(...x), y0: Math.min(...y), y1: Math.max(...y)};
+      });
       this.edges = [];
       this.out = this.nodes.map(() => []); this.inn = this.nodes.map(() => []);
       for (let i = 0; i < graph.e.length; i += 2) {
@@ -66,6 +73,27 @@
       }
     }
     toXY(p) { return [p[1] * this.kx, p[0] * KY]; }
+
+    /** Đoạn p→q (mét) có đi xuyên khối nhà không; bỏ qua phần sát mép dưới 0,7 m. */
+    crosses(p, q) {
+      const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (d < 1) return false;
+      const n = Math.max(3, Math.floor(d / 1.5));
+      return this.rings.some(r => {
+        if (Math.max(p[0], q[0]) < r.x0 || Math.min(p[0], q[0]) > r.x1 || Math.max(p[1], q[1]) < r.y0 || Math.min(p[1], q[1]) > r.y1) return false;
+        for (let k = 1; k < n; k++) {
+          const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n; let c = false, m = Infinity;
+          for (let i = 0, j = r.g.length - 1; i < r.g.length; j = i++) {
+            const [ax, ay] = r.g[j], [bx, by] = r.g[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+            if ((ay > y) !== (by > y) && x < dx * (y - ay) / dy + ax) c = !c;
+            const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0;
+            m = Math.min(m, Math.hypot(ax + t * dx - x, ay + t * dy - y));
+          }
+          if (c && m > 0.7) return true;
+        }
+        return false;
+      });
+    }
 
     /**
      * Gắn một điểm vào đoạn đường gần nhất.
@@ -90,6 +118,21 @@
       const a = this.nodes[best.e.u], b = this.nodes[best.e.v];
       best.q = [a[0] + (b[0] - a[0]) * best.t, a[1] + (b[1] - a[1]) * best.t]; best.p = p;
       return best;
+    }
+
+    /** Gắn một sảnh: đoạn đường gần nhất (trong 150 m) mà đường nối không xuyên nhà; không có thì lấy đoạn gần nhất. */
+    snapStop(p) {
+      const a = this.toXY(p), first = this.snap(p);
+      if (!this.rings.length || !this.crosses(a, this.toXY(first.q))) return first;
+      const c = [];
+      for (const e of this.edges) {
+        const [ax, ay] = this.xy[e.u], [bx, by] = this.xy[e.v], dx = bx - ax, dy = by - ay;
+        const t = e.len ? Math.max(0, Math.min(1, ((a[0] - ax) * dx + (a[1] - ay) * dy) / (e.len * e.len))) : 0, q = [ax + t * dx, ay + t * dy];
+        const d = Math.hypot(q[0] - a[0], q[1] - a[1]);
+        if (d < 150) c.push({e, t, d, xy: q});
+      }
+      const s = c.sort((x, y) => x.d - y.d).find(x => !this.crosses(a, x.xy));
+      return s ? {e: s.e, t: s.t, d: s.d, q: [s.xy[1] / KY, s.xy[0] / this.kx], p} : first;
     }
 
     /** Dijkstra từ điểm đã gắn; back = true: khoảng cách từ mọi nút tới điểm đó. */
@@ -126,7 +169,7 @@
       return {d: best, path: back ? path : path.reverse()};
     }
 
-    route(a, b, heading) { return this.reach(this.tree(this.snap(a, heading)), this.snap(b)); }
+    route(a, b, heading) { return this.reach(this.tree(this.snap(a, heading)), this.snapStop(b)); }
   }
 
   /**
@@ -134,7 +177,7 @@
    * mode = {dist, path, graph}; pts = toạ độ [lat, lon] mọi tòa (đã có vị trí mới). path nhận mảng điểm thay cho chuỗi mã hoá.
    */
   function moveStops(router, mode, pts, moved) {
-    const snaps = pts.map(p => router.snap(p));
+    const snaps = pts.map(p => router.snapStop(p));
     for (const i of moved) {
       const out = router.tree(snaps[i]), inn = router.tree(snaps[i], true);
       for (let j = 0; j < pts.length; j++) {
@@ -147,15 +190,17 @@
   }
 
   /**
-   * Vị trí học được từ các lần giao: trung vị các mẫu GPS, chỉ khi đủ mẫu và các mẫu gần nhau.
-   * samples = [{la, lo}]. Trả về [lat, lon] hoặc null.
+   * Vị trí học được từ các lần giao: trung vị các mẫu GPS, chỉ khi đủ mẫu, các mẫu gần nhau,
+   * và lệch hẳn khỏi vị trí gốc. Vị trí gốc (theo bản vẽ) sai cỡ 2–3 m, còn GPS giữa các tòa cao sai 10–20 m,
+   * nên lệch ít hơn minMove thì giữ nguyên bản gốc. samples = [{la, lo}]. Trả về [lat, lon] hoặc null.
    */
-  function learnedPos(samples, minN = 3, maxSpread = 25) {
+  function learnedPos(samples, orig, minN = 4, maxSpread = 15, minMove = 30) {
     if (!samples || samples.length < minN) return null;
     const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const la = med(samples.map(s => s.la)), lo = med(samples.map(s => s.lo)), kx = Math.cos(la * Math.PI / 180) * 111320;
     const off = med(samples.map(s => Math.hypot((s.la - la) * KY, (s.lo - lo) * kx)));
-    return off <= maxSpread ? [la, lo] : null;
+    if (off > maxSpread) return null;
+    return !orig || Math.hypot((la - orig[0]) * KY, (lo - orig[1]) * kx) >= minMove ? [la, lo] : null;
   }
 
   const api = {Router, moveStops, learnedPos, decode6};

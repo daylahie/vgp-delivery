@@ -46,6 +46,15 @@ ok(T.split(L, T.project(L, at(200, 50))).rest.length === 2, 'split: ở đoạn 
 ok(T.project([at(5, 5)], at(0, 0)).total === 0 && near(T.project([at(5, 5)], at(0, 0)).dist, Math.hypot(5, 5), 0.2), 'project: đường chỉ một điểm không gây lỗi');
 ok(near(T.project([at(0, 0), at(0, 0)], at(3, 4)).dist, 5, 0.1), 'project: đường dài 0 m không chia cho 0');
 
+// steady: trung bình khi đứng yên, bỏ lần đang đi tới, lần sai số nhỏ nặng ký hơn
+{
+  const f = (e, n, acc, t) => ({lat: at(e, n)[0], lon: at(e, n)[1], acc, t}), d = (g, e, n) => T.distance([g.lat, g.lon], at(e, n));
+  const g = T.steady([f(-90, 0, 5, 1000), f(6, 0, 10, 9000), f(-6, 0, 10, 10000), f(0, 5, 10, 11000), f(0, -5, 10, 12000)], 12500);
+  ok(g.n === 4 && d(g, 0, 0) < 1, 'steady: 4 lần quanh sảnh cho đúng tâm, bỏ lần còn ở xa');
+  ok(d(T.steady([f(0, 0, 5, 1000), f(12, 0, 20, 2000)], 2500), 0, 0) < 2, 'steady: lần định vị tốt nặng ký hơn');
+  ok(T.steady([f(0, 0, 5, 1000)], 60000) === null && T.steady([], 0) === null, 'steady: tín hiệu cũ hoặc chưa có thì trả null');
+}
+
 // OffRoute: phải xa liên tục đủ lâu; quay lại gần đường thì xoá
 const w = new T.OffRoute(40, 10000);
 ok(!w.update(60, 0) && !w.update(60, 9000), 'OffRoute: xa 9 giây chưa báo');

@@ -27,9 +27,9 @@ OUT = os.path.join(ROOT, "app", "data", "data.json")
 REPORT = os.path.join(ROOT, "raw", "matrix_report.txt")
 MODES = ("moto", "walk")
 DEFAULTS = {"speed_kmh": {"moto": 20, "walk": 4.5}, "stop_min": 3}
-# Cổng ra vào hầm xe: các tòa dùng chung một hầm, xuất phát hoặc quay về ở cổng nào cũng được.
-# Mục đầu tiên phải là điểm xuất phát mặc định (is_depot=1). Thêm tòa thông hầm vào đây là đủ.
-GATES = ["S3.03", "S3.01"]
+# Cổng ra vào: cụm S3 dùng chung một hầm xe, có hai dốc (nam: giữa S3.03–S3.05, bắc: giữa S3.01–S3.02).
+# Đi xe máy thì xuất phát/về ở miệng dốc hầm (dòng type=ham trong buildings.csv), đi bộ thì ở sảnh. Mục đầu là mặc định.
+GATES = {"moto": ["Hầm S3.03", "Hầm S3.01"], "walk": ["S3.03", "S3.01"]}
 SIMPLIFY_M = 2.0       # sai số giản lược tuyến (m)
 MAP_SIMPLIFY_M = 1.5   # sai số giản lược lớp nền (m)
 SIZE_LIMIT_MB = 8.0
@@ -91,13 +91,17 @@ def dijkstra(adj, src, n):
     INF = float("inf")
     dist = [INF] * n
     prev = [-1] * n
+    done = [False] * n
     dist[src] = 0.0
     pq = [(0.0, src)]
     while pq:
         d, u = heapq.heappop(pq)
-        if d > dist[u]:
+        if done[u]:
             continue
+        done[u] = True
         for v, w in adj[u]:
+            if done[v]:   # không đổi nút đã chốt: cạnh dài 0 m có thể tạo vòng lặp trong prev
+                continue
             nd = d + w
             # phá hoà theo chỉ số nút để kết quả xác định
             if nd < dist[v] - 1e-9 or (abs(nd - dist[v]) <= 1e-9 and u < prev[v]):
@@ -241,9 +245,9 @@ def main():
     ids = [r["id"] for r in rows]
     depot = next(r["id"] for r in rows if r["is_depot"] == "1")
     print(f"{len(ids)} điểm giao, điểm xuất phát {depot}")
-    bad = [g for g in GATES if g not in ids]
-    if bad or GATES[0] != depot:
-        sys.exit(f"GATES phải bắt đầu bằng {depot} và gồm các tòa có trong danh mục (sai: {bad or GATES[0]})")
+    bad = [g for m in MODES for g in GATES[m] if g not in ids]
+    if bad or GATES["walk"][0] != depot:
+        sys.exit(f"GATES phải gồm các điểm có trong danh mục, đi bộ bắt đầu bằng {depot} (sai: {bad or GATES['walk'][0]})")
 
     modes, unreach = {}, {}
     for m in MODES:
