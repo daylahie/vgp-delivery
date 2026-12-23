@@ -70,7 +70,7 @@
    <button id="bAdd">+ Thêm điểm (dãy thấp tầng)</button>
    <div class="legend">
     <span><i style="background:#1a9e3f"></i>Sảnh OSM</span><span><i style="background:#f0a000"></i>Điểm OSM</span>
-    <span><i style="background:#e0302b"></i>Ước lượng</span><span><i style="background:#0a66d8"></i>Đặt tay</span>
+    <span><i style="background:#e0302b"></i>Ước lượng</span><span><i style="background:#0a66d8"></i>Đặt tay</span><span><i style="background:#8e44ad"></i>Bản vẽ</span>
     <span>· viền nét đứt = chưa bấm “Đã kiểm tra”</span>
    </div>
   </div>
@@ -82,7 +82,7 @@
 'use strict';
 const CTX = window.VGP_CTX;
 const COLS = ['id','name','zone','type','lobby_lat','lobby_lon','aliases','note','is_depot','lobby_src','verified'];
-const SRC_COLOR = {osm_sanh:'#1a9e3f', osm_diem:'#f0a000', uoc_luong:'#e0302b', thu_cong:'#0a66d8'};
+const SRC_COLOR = {osm_sanh:'#1a9e3f', osm_diem:'#f0a000', uoc_luong:'#e0302b', thu_cong:'#0a66d8', ban_ve:'#8e44ad'};
 const KIND_LBL = {sanh:'Sảnh (OSM)', toa:'Điểm "Tòa" (OSM)', dia_chi:'Địa chỉ người dùng nhập', poi:'Cửa hàng khối đế', ham_xe:'Lối xuống hầm xe'};
 const LS_KEY = 'vgp_lobby_editor_v1';
 const $ = id => document.getElementById(id);
@@ -233,7 +233,7 @@ function renderForm() {
   const r = byId(selId);
   if (!r) { $('form').innerHTML = '<div class="mut">Chọn một điểm trong danh sách hoặc trên bản đồ.</div>'; return; }
   const hints = (CTX && CTX.hints[r.id]) || [];
-  const srcLbl = {osm_sanh: 'Sảnh OSM', osm_diem: 'Điểm OSM', uoc_luong: 'Ước lượng', thu_cong: 'Thủ công'}[r.lobby_src] || r.lobby_src;
+  const srcLbl = {osm_sanh: 'Sảnh OSM', osm_diem: 'Điểm OSM', uoc_luong: 'Ước lượng', thu_cong: 'Thủ công', ban_ve: 'Bản vẽ mặt bằng'}[r.lobby_src] || r.lobby_src;
   $('form').innerHTML = `
    <div class="g2"><div><label>Mã (id)</label><input id="f_id" value="${esc(r.id)}"></div>
     <div><label>Loại</label><select id="f_type"><option value="cao_tang">Cao tầng</option><option value="thap_tang">Thấp tầng (dãy)</option></select></div></div>

@@ -1,0 +1,79 @@
+NGUỒN VỊ TRÍ SẢNH – 2026-12-23
+
+Lối vào lấy từ bản vẽ mặt bằng của chủ đầu tư đăng trên vinhomesgpark.vn, đưa lên toạ độ bằng cách khớp hình khối tòa nhà
+trong bản vẽ với khối nhà OSM (xoay + co giãn + tịnh tiến). "Khớp" = tỉ lệ diện tích trùng nhau; bản vẽ không tô màu lõi thang nên
+tối đa khoảng 0,8. Tòa cùng mẫu: hình khối trùng mẫu có bản vẽ (0,97–1,00).
+Kiểm chứng: S3.01 và S3.02 là hai tòa OSM ghi rõ "Sảnh chờ"; kết quả lệch 0 m và 1 m.
+
+Tòa      Dời (m)   Khớp  Nguồn
+GH1           31      —  làn đón khách trên mặt bằng tổng thể
+GH2           40   0.96  tòa cùng mẫu thiết kế
+GH3           40   0.98  tòa cùng mẫu thiết kế
+GH5           42      —  CHƯA CHẮC – suy từ sân lát trước tòa trên mặt bằng tổng thể
+GH6           36      —  làn đón khách trên mặt bằng tổng thể
+LUM-A         16      —  điểm đón/trả khách trên mặt bằng tổng thể
+LUM-B          5      —  điểm đón/trả khách trên mặt bằng tổng thể
+LUM-C          7      —  điểm đón/trả khách trên mặt bằng tổng thể
+LUM-D         16      —  điểm đón/trả khách trên mặt bằng tổng thể
+LUM-E         20      —  điểm đón/trả khách trên mặt bằng tổng thể
+MCP-A         28      —  điểm đón/trả khách trên mặt bằng tổng thể
+MCP-B         15      —  điểm đón/trả khách trên mặt bằng tổng thể
+MCP-C          2      —  điểm đón/trả khách trên mặt bằng tổng thể
+MCP-D         20      —  điểm đón/trả khách trên mặt bằng tổng thể
+MCP-E          6      —  điểm đón/trả khách trên mặt bằng tổng thể
+BE1           38   0.69  mũi tên lối vào trên mặt bằng của tòa
+BE2           18   0.70  mũi tên lối vào trên mặt bằng của tòa
+BE3           36   0.76  mũi tên lối vào trên mặt bằng của tòa
+BE5           39   0.61  mũi tên lối vào trên mặt bằng của tòa
+BE6           39   0.68  mũi tên lối vào trên mặt bằng của tòa
+BE7            2   0.66  mũi tên lối vào trên mặt bằng của tòa
+BS11          39   0.76  mũi tên lối vào trên mặt bằng của tòa
+BS12          40   0.76  mũi tên lối vào trên mặt bằng của tòa
+BS15          39   0.73  mũi tên lối vào trên mặt bằng của tòa
+BS16          15   0.70  mũi tên lối vào trên mặt bằng của tòa
+OS1           41   0.67  mũi tên lối vào trên mặt bằng của tòa
+OS2            4      —  mũi tên lối vào trên mặt bằng tổng thể
+OS3           39      —  mũi tên lối vào trên mặt bằng tổng thể
+OS5           43   0.68  mũi tên lối vào trên mặt bằng của tòa
+S6.01          1   0.80  mũi tên lối vào trên mặt bằng của tòa
+S6.02          5   0.76  mũi tên lối vào trên mặt bằng của tòa
+S6.03          2   0.80  mũi tên lối vào trên mặt bằng của tòa
+S6.05          4   0.80  mũi tên lối vào trên mặt bằng của tòa
+S6.06         10   0.81  mũi tên lối vào trên mặt bằng của tòa
+S7.01         33   0.78  mũi tên lối vào trên mặt bằng của tòa
+S7.02          1   0.71  mũi tên lối vào trên mặt bằng của tòa
+S7.03         12   0.80  mũi tên lối vào trên mặt bằng của tòa
+S7.05         15   0.71  mũi tên lối vào trên mặt bằng của tòa
+S8.01          9   0.78  mũi tên lối vào trên mặt bằng của tòa
+S8.02          0   0.79  mũi tên lối vào trên mặt bằng của tòa
+S8.03         18   0.78  mũi tên lối vào trên mặt bằng của tòa
+S9.01          1   0.80  mũi tên lối vào trên mặt bằng của tòa
+S9.02          0   0.79  mũi tên lối vào trên mặt bằng của tòa
+S9.03          6   0.80  mũi tên lối vào trên mặt bằng của tòa
+S10.01         2   0.79  mũi tên lối vào trên mặt bằng của tòa
+S10.02         8   0.80  mũi tên lối vào trên mặt bằng của tòa
+S10.03         7   0.78  mũi tên lối vào trên mặt bằng của tòa
+S10.05         5   0.79  mũi tên lối vào trên mặt bằng của tòa
+S10.06         7   0.78  mũi tên lối vào trên mặt bằng của tòa
+S10.07         7   0.79  mũi tên lối vào trên mặt bằng của tòa
+S1.01          1   0.69  mũi tên lối vào trên mặt bằng của tòa
+S1.02          3   0.72  mũi tên lối vào trên mặt bằng của tòa
+S1.03          0   0.68  mũi tên lối vào trên mặt bằng của tòa
+S1.05         34   0.67  mũi tên lối vào trên mặt bằng của tòa
+S1.06         11   0.72  mũi tên lối vào trên mặt bằng của tòa
+S1.07         34   1.00  tòa cùng mẫu thiết kế
+S2.01         26   0.64  mũi tên lối vào trên mặt bằng của tòa
+S2.02          0   0.68  mũi tên lối vào trên mặt bằng của tòa
+S2.03          1   0.67  mũi tên lối vào trên mặt bằng của tòa
+S2.05          4   0.68  mũi tên lối vào trên mặt bằng của tòa
+S3.01          0   0.65  mũi tên lối vào trên mặt bằng của tòa
+S3.02          1   0.72  mũi tên lối vào trên mặt bằng của tòa
+S3.03          1   0.65  mũi tên lối vào trên mặt bằng của tòa
+S3.05          1   0.60  mũi tên lối vào trên mặt bằng của tòa
+S5.01         16   0.71  mũi tên lối vào trên mặt bằng của tòa
+S5.02         33   0.69  mũi tên lối vào trên mặt bằng của tòa
+S5.03         49   0.68  mũi tên lối vào trên mặt bằng của tòa
+BS7           27   1.00  tòa cùng mẫu thiết kế
+BS8           57   0.98  tòa cùng mẫu thiết kế
+BS9           48   0.99  tòa cùng mẫu thiết kế
+BS10          56   0.98  tòa cùng mẫu thiết kế

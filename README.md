@@ -38,10 +38,24 @@ python3 pipeline/02_build_buildings.py --check  # kiểm tra nghiệm thu
 
 Chạy lại script không làm mất dòng đã kiểm tra, dòng chỉnh tay và dòng thấp tầng.
 
+### Nguồn vị trí sảnh
+
+Từ 23/12/2026, sảnh lấy theo **lối vào trên bản vẽ mặt bằng** của từng tòa (đăng trên vinhomesgpark.vn), đưa lên toạ độ bằng cách
+khớp hình khối trong bản vẽ với khối nhà OSM. Nguồn và độ khớp của từng tòa ghi ở `raw/entrances_report.txt`. Điểm chưa chắc: GH5.
+Bản vẽ là thiết kế, thực tế có thể khác; sửa trên điện thoại bằng nút "Sửa vị trí" khi đang giao, app cũng tự học từ các lần
+bấm "Đã giao xong" (từ 3 lần, lấy trung vị). Để đưa các vị trí đó vào dữ liệu gốc:
+
+```bash
+# Điện thoại: Cài đặt → Nâng cao → Sao lưu ra file
+python3 pipeline/06_apply_learned.py giao-vgp-….json           # xem trước
+python3 pipeline/06_apply_learned.py giao-vgp-….json --write   # ghi vào data/buildings.csv
+sh pipeline/build_all.sh
+```
+
 ### Sửa vị trí sảnh trực tiếp trên máy tính
 
 1. Mở `tools/lobby_editor.html` bằng Chrome/Safari (cần mạng để tải ảnh vệ tinh Esri; bản nháp tự nạp, hoặc "Mở CSV…" chọn `data/buildings.csv`).
-2. Pin tô màu theo nguồn: xanh lá = sảnh OSM, cam = điểm OSM, đỏ = ước lượng, xanh dương = đặt tay; viền nét đứt = chưa bấm "Đã kiểm tra".
+2. Pin tô màu theo nguồn: xanh lá = sảnh OSM, cam = điểm OSM, đỏ = ước lượng, xanh dương = đặt tay, tím = bản vẽ mặt bằng; viền nét đứt = chưa bấm "Đã kiểm tra".
    Tích "chưa đặt tay" để chỉ xem các điểm chưa ai xác nhận.
 3. Chọn một tòa, kéo ghim tới đúng chỗ dừng xe/lối vào trên ảnh vệ tinh (hoặc bấm một điểm gợi ý OSM), sửa tên phân khu/ghi chú nếu cần,
    rồi bấm "Đã kiểm tra & sang điểm kế". Thêm tòa còn thiếu bằng "+ Thêm điểm" (đổi Loại thành Cao tầng).
@@ -98,7 +112,7 @@ Khi bấm "Bắt đầu giao" app bật GPS (tắt ngay khi kết thúc chuyến
 Khoảng cách còn lại tính theo đường đi thật, phần đã đi của chặng tô xám, lệch tuyến hơn 40 m liên tục 10 giây thì gợi ý
 "Tính lại đường", cách sảnh dưới 25 m thì nút "Đã giao xong" sáng lên và rung nhẹ (không tự đánh dấu đã giao).
 Bản đồ toàn màn hình tự bám theo vị trí và giữ sáng màn hình khi đang giao. Vị trí chỉ dùng trên máy, không lưu và không gửi đi đâu.
-Tính toán nằm ở `app/track.js`.
+Tính toán nằm ở `app/track.js`. `app/router.js` tìm đường ngay trên máy từ đúng vị trí GPS (tính lại đường, lệch tuyến, sảnh vừa sửa).
 
 ## Giai đoạn 8 – Đưa lên iPhone (GitHub Pages)
 

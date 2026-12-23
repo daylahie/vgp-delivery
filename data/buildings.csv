@@ -1,72 +1,72 @@
 ﻿id,name,zone,type,lobby_lat,lobby_lon,aliases,note,is_depot,lobby_src,verified
-GH1,Tòa GH1,Glory Heights,cao_tang,10.8434773,106.8416459,,,0,uoc_luong,1
-GH2,Tòa GH2,Glory Heights,cao_tang,10.8436980,106.8407775,,,0,uoc_luong,1
-GH3,Tòa GH3,Glory Heights,cao_tang,10.8444678,106.8410870,,,0,uoc_luong,1
-GH5,Tòa GH5,Glory Heights,cao_tang,10.8447672,106.8423716,,,0,uoc_luong,1
-GH6,Tòa GH6,Glory Heights,cao_tang,10.8445582,106.8423257,,,0,uoc_luong,1
-LUM-A,Lumière Boulevard – Tower A,Lumière Boulevard,cao_tang,10.8404513,106.8396608,Lumiere A;Lumière A,,0,osm_diem,1
-LUM-B,Lumière Boulevard – Tower B,Lumière Boulevard,cao_tang,10.8397056,106.8401697,Lumiere B;Lumière B,"OSM chỉ có điểm, chưa có khối nhà",0,osm_diem,1
-LUM-C,Lumière Boulevard – Tower C,Lumière Boulevard,cao_tang,10.8390940,106.8398957,Lumiere C;Lumière C,"OSM chỉ có điểm, chưa có khối nhà",0,osm_diem,1
-LUM-D,Lumière Boulevard – Tower D,Lumière Boulevard,cao_tang,10.8385149,106.8389560,Lumiere D;Lumière D,,0,uoc_luong,1
-LUM-E,Lumière Boulevard – Tower E,Lumière Boulevard,cao_tang,10.8397097,106.8390309,Lumiere E;Lumière E,,0,uoc_luong,1
-MCP-A,Masteri Centre Point – Tower A,Masteri Centre Point,cao_tang,10.8430997,106.8409730,Masteri A;MCP A,,0,osm_diem,1
-MCP-B,Masteri Centre Point – Tower B,Masteri Centre Point,cao_tang,10.8410423,106.8398045,Masteri B;MCP B,,0,osm_diem,1
-MCP-C,Masteri Centre Point – Tower C,Masteri Centre Point,cao_tang,10.8424522,106.8413568,Masteri C;MCP C,,0,osm_diem,1
-MCP-D,Masteri Centre Point – Tower D,Masteri Centre Point,cao_tang,10.8409329,106.8406469,Masteri D;MCP D,,0,osm_diem,1
-MCP-E,Masteri Centre Point – Tower E,Masteri Centre Point,cao_tang,10.8422106,106.8402874,Masteri E;MCP E,,0,osm_diem,1
-BE1,Tòa BE1,The Beverly,cao_tang,10.8447760,106.8473752,,,0,uoc_luong,1
-BE2,Tòa BE2,The Beverly,cao_tang,10.8444005,106.8463944,,,0,uoc_luong,1
-BE3,Tòa BE3,The Beverly,cao_tang,10.8438791,106.8455821,,,0,uoc_luong,1
-BE5,Tòa BE5,The Beverly,cao_tang,10.8437957,106.8453460,,,0,uoc_luong,1
-BE6,Tòa BE6,The Beverly,cao_tang,10.8451315,106.8455180,,,0,uoc_luong,1
-BE7,Tòa BE7,The Beverly,cao_tang,10.8453854,106.8469119,,,0,uoc_luong,1
-BS11,Tòa BS11,The Oasis,cao_tang,10.8473259,106.8454499,,,0,uoc_luong,1
-BS12,Tòa BS12,The Oasis,cao_tang,10.8466002,106.8437514,,,0,uoc_luong,1
-BS15,Tòa BS15,The Oasis,cao_tang,10.8475513,106.8434417,,,0,uoc_luong,1
-BS16,Tòa BS16,The Oasis,cao_tang,10.8473551,106.8445169,,,0,uoc_luong,1
-OS1,Tòa OS1,The Opus One,cao_tang,10.8431866,106.8437076,,,0,uoc_luong,1
-OS2,Tòa OS2,The Opus One,cao_tang,10.8442743,106.8431703,,,0,uoc_luong,1
-OS3,Tòa OS3,The Opus One,cao_tang,10.8444401,106.8436081,,,0,uoc_luong,1
-OS5,Tòa OS5,The Opus One,cao_tang,10.8434813,106.8445176,,,0,uoc_luong,1
-S6.01,Tòa S6.01,The Origami,cao_tang,10.8419859,106.8379531,S601;S6-01,,0,osm_diem,1
-S6.02,Tòa S6.02,The Origami,cao_tang,10.8426005,106.8374886,S602;S6-02,,0,osm_diem,1
-S6.03,Tòa S6.03,The Origami,cao_tang,10.8439911,106.8381248,S603;S6-03,,0,osm_diem,1
-S6.05,Tòa S6.05,The Origami,cao_tang,10.8440455,106.8388687,S605;S6-05,,0,osm_diem,1
-S6.06,Tòa S6.06,The Origami,cao_tang,10.8428352,106.8386179,S606;S6-06,,0,osm_diem,1
-S7.01,Tòa S7.01,The Origami,cao_tang,10.8426694,106.8369688,S701;S7-01,,0,uoc_luong,1
-S7.02,Tòa S7.02,The Origami,cao_tang,10.8436447,106.8366716,S702;S7-02,,0,osm_diem,1
-S7.03,Tòa S7.03,The Origami,cao_tang,10.8444483,106.8369119,S703;S7-03,,0,osm_diem,1
-S7.05,Tòa S7.05,The Origami,cao_tang,10.8441018,106.8377060,S705;S7-05,,0,osm_diem,1
-S8.01,Tòa S8.01,The Origami,cao_tang,10.8436909,106.8359237,S801;S8-01,,0,osm_diem,1
-S8.02,Tòa S8.02,The Origami,cao_tang,10.8445452,106.8358615,S802;S8-02,,0,osm_diem,1
-S8.03,Tòa S8.03,The Origami,cao_tang,10.8451618,106.8363745,S803;S8-03,,0,osm_diem,1
-S9.01,Tòa S9.01,The Origami,cao_tang,10.8454682,106.8367223,S901;S9-01,,0,osm_diem,1
-S9.02,Tòa S9.02,The Origami,cao_tang,10.8464738,106.8367802,S902;S9-02,,0,osm_diem,1
-S9.03,Tòa S9.03,The Origami,cao_tang,10.8471868,106.8371583,S903;S9-03,,0,thu_cong,1
-S10.01,Tòa S10.01,The Origami,cao_tang,10.8444123,106.8390435,S1001;S10-01,,0,osm_diem,1
-S10.02,Tòa S10.02,The Origami,cao_tang,10.8451289,106.8386080,S1002;S10-02,,0,uoc_luong,1
-S10.03,Tòa S10.03,The Origami,cao_tang,10.8467136,106.8390482,S1003;S10-03,,0,uoc_luong,1
-S10.05,Tòa S10.05,The Origami,cao_tang,10.8472118,106.8398187,S1005;S10-05,,0,uoc_luong,1
-S10.06,Tòa S10.06,The Origami,cao_tang,10.8463886,106.8400334,S1006;S10-06,,0,uoc_luong,1
-S10.07,Tòa S10.07,The Origami,cao_tang,10.8450545,106.8396921,S1007;S10-07,,0,uoc_luong,1
-S1.01,Tòa S1.01,The Rainbow,cao_tang,10.8369229,106.8305255,S101;S1-01,,0,thu_cong,1
-S1.02,Tòa S1.02,The Rainbow,cao_tang,10.8374869,106.8301389,S102;S1-02,,0,osm_diem,1
-S1.03,Tòa S1.03,The Rainbow,cao_tang,10.8383064,106.8303372,S103;S1-03,,0,osm_diem,1
-S1.05,Tòa S1.05,The Rainbow,cao_tang,10.8392542,106.8307808,S105;S1-05,,0,uoc_luong,1
-S1.06,Tòa S1.06,The Rainbow,cao_tang,10.8386197,106.8311996,S106;S1-06,,0,osm_diem,1
-S1.07,Tòa S1.07,The Rainbow,cao_tang,10.8374724,106.8316103,S107;S1-07,,0,uoc_luong,1
-S2.01,Tòa S2.01,The Rainbow,cao_tang,10.8377212,106.8317612,S201;S2-01,,0,osm_diem,1
-S2.02,Tòa S2.02,The Rainbow,cao_tang,10.8386251,106.8318061,S202;S2-02,,0,osm_diem,1
-S2.03,Tòa S2.03,The Rainbow,cao_tang,10.8385443,106.8325410,S203;S2-03,,0,osm_diem,1
-S2.05,Tòa S2.05,The Rainbow,cao_tang,10.8377092,106.8327064,S205;S2-05,,0,osm_diem,1
-S3.01,Tòa S3.01,The Rainbow,cao_tang,10.8390467,106.8338736,S301;S3-01,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,osm_sanh,1
-S3.02,Tòa S3.02,The Rainbow,cao_tang,10.8395329,106.8342946,S302;S3-02,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,osm_sanh,1
-S3.03,Tòa S3.03,The Rainbow,cao_tang,10.8387595,106.8347377,S303;S3-03,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,1,osm_diem,1
-S3.05,Tòa S3.05,The Rainbow,cao_tang,10.8382850,106.8342938,S305;S3-05,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,0,osm_diem,1
-S5.01,Tòa S5.01,The Rainbow,cao_tang,10.8402450,106.8371338,S501;S5-01,,0,uoc_luong,1
-S5.02,Tòa S5.02,The Rainbow,cao_tang,10.8414077,106.8373012,S502;S5-02,"Sảnh ước lượng, chưa xác nhận tại chỗ",0,uoc_luong,1
-S5.03,Tòa S5.03,The Rainbow,cao_tang,10.8411346,106.8374612,S503;S5-03,"Sảnh ước lượng, chưa xác nhận tại chỗ",0,uoc_luong,1
-BS7,Tòa BS7,The Tropical,cao_tang,10.8454572,106.8425469,,,0,uoc_luong,1
-BS8,Tòa BS8,The Tropical,cao_tang,10.8466328,106.8417566,,,0,uoc_luong,1
-BS9,Tòa BS9,The Tropical,cao_tang,10.8471368,106.8416110,,,0,uoc_luong,1
-BS10,Tòa BS10,The Tropical,cao_tang,10.8474121,106.8426001,,,0,uoc_luong,1
+GH1,Tòa GH1,Glory Heights,cao_tang,10.8434844,106.8419309,,,0,ban_ve,1
+GH2,Tòa GH2,Glory Heights,cao_tang,10.8434923,106.8410782,,,0,ban_ve,1
+GH3,Tòa GH3,Glory Heights,cao_tang,10.8447733,106.8412835,,,0,ban_ve,1
+GH5,Tòa GH5,Glory Heights,cao_tang,10.8450858,106.8421568,,Vị trí sảnh chưa chắc chắn,0,ban_ve,1
+GH6,Tòa GH6,Glory Heights,cao_tang,10.8442526,106.8422167,,,0,ban_ve,1
+LUM-A,Lumière Boulevard – Tower A,Lumière Boulevard,cao_tang,10.8404339,106.8395136,Lumiere A;Lumière A,,0,ban_ve,1
+LUM-B,Lumière Boulevard – Tower B,Lumière Boulevard,cao_tang,10.8397488,106.8401548,Lumiere B;Lumière B,,0,ban_ve,1
+LUM-C,Lumière Boulevard – Tower C,Lumière Boulevard,cao_tang,10.8390579,106.8398450,Lumiere C;Lumière C,,0,ban_ve,1
+LUM-D,Lumière Boulevard – Tower D,Lumière Boulevard,cao_tang,10.8385460,106.8391000,Lumiere D;Lumière D,,0,ban_ve,1
+LUM-E,Lumière Boulevard – Tower E,Lumière Boulevard,cao_tang,10.8395347,106.8390796,Lumiere E;Lumière E,,0,ban_ve,1
+MCP-A,Masteri Centre Point – Tower A,Masteri Centre Point,cao_tang,10.8431581,106.8407230,Masteri A;MCP A,,0,ban_ve,1
+MCP-B,Masteri Centre Point – Tower B,Masteri Centre Point,cao_tang,10.8409265,106.8398715,Masteri B;MCP B,,0,ban_ve,1
+MCP-C,Masteri Centre Point – Tower C,Masteri Centre Point,cao_tang,10.8424322,106.8413480,Masteri C;MCP C,,0,ban_ve,1
+MCP-D,Masteri Centre Point – Tower D,Masteri Centre Point,cao_tang,10.8410691,106.8407714,Masteri D;MCP D,,0,ban_ve,1
+MCP-E,Masteri Centre Point – Tower E,Masteri Centre Point,cao_tang,10.8421585,106.8402636,Masteri E;MCP E,,0,ban_ve,1
+BE1,Tòa BE1,The Beverly,cao_tang,10.8445264,106.8471391,,,0,ban_ve,1
+BE2,Tòa BE2,The Beverly,cao_tang,10.8444722,106.8462508,,,0,ban_ve,1
+BE3,Tòa BE3,The Beverly,cao_tang,10.8440054,106.8458899,,,0,ban_ve,1
+BE5,Tòa BE5,The Beverly,cao_tang,10.8441472,106.8452816,,,0,ban_ve,1
+BE6,Tòa BE6,The Beverly,cao_tang,10.8452593,106.8458509,,,0,ban_ve,1
+BE7,Tòa BE7,The Beverly,cao_tang,10.8453671,106.8469199,,,0,ban_ve,1
+BS11,Tòa BS11,The Oasis,cao_tang,10.8470558,106.8452208,,,0,ban_ve,1
+BS12,Tòa BS12,The Oasis,cao_tang,10.8463594,106.8434737,,,0,ban_ve,1
+BS15,Tòa BS15,The Oasis,cao_tang,10.8472547,106.8436365,,,0,ban_ve,1
+BS16,Tòa BS16,The Oasis,cao_tang,10.8473891,106.8443826,,,0,ban_ve,1
+OS1,Tòa OS1,The Opus One,cao_tang,10.8434263,106.8434229,,,0,ban_ve,1
+OS2,Tòa OS2,The Opus One,cao_tang,10.8442854,106.8432029,,,0,ban_ve,1
+OS3,Tòa OS3,The Opus One,cao_tang,10.8445572,106.8439493,,,0,ban_ve,1
+OS5,Tòa OS5,The Opus One,cao_tang,10.8438705,106.8444801,,,0,ban_ve,1
+S6.01,Tòa S6.01,The Origami,cao_tang,10.8419817,106.8379624,S601;S6-01,,0,ban_ve,1
+S6.02,Tòa S6.02,The Origami,cao_tang,10.8426412,106.8375070,S602;S6-02,,0,ban_ve,1
+S6.03,Tòa S6.03,The Origami,cao_tang,10.8440048,106.8381310,S603;S6-03,,0,ban_ve,1
+S6.05,Tòa S6.05,The Origami,cao_tang,10.8440302,106.8389043,S605;S6-05,,0,ban_ve,1
+S6.06,Tòa S6.06,The Origami,cao_tang,10.8429139,106.8386536,S606;S6-06,"Tòa đôi, có 2 sảnh ở hai bên hõm giữa",0,ban_ve,1
+S7.01,Tòa S7.01,The Origami,cao_tang,10.8428351,106.8372191,S701;S7-01,,0,ban_ve,1
+S7.02,Tòa S7.02,The Origami,cao_tang,10.8436392,106.8366692,S702;S7-02,"Tòa đôi, có 2 sảnh ở hai bên hõm giữa",0,ban_ve,1
+S7.03,Tòa S7.03,The Origami,cao_tang,10.8445482,106.8369605,S703;S7-03,,0,ban_ve,1
+S7.05,Tòa S7.05,The Origami,cao_tang,10.8441655,106.8378302,S705;S7-05,,0,ban_ve,1
+S8.01,Tòa S8.01,The Origami,cao_tang,10.8436365,106.8359800,S801;S8-01,,0,ban_ve,1
+S8.02,Tòa S8.02,The Origami,cao_tang,10.8445463,106.8358620,S802;S8-02,,0,ban_ve,1
+S8.03,Tòa S8.03,The Origami,cao_tang,10.8450952,106.8365236,S803;S8-03,,0,ban_ve,1
+S9.01,Tòa S9.01,The Origami,cao_tang,10.8454732,106.8367112,S901;S9-01,,0,ban_ve,1
+S9.02,Tòa S9.02,The Origami,cao_tang,10.8464724,106.8367799,S902;S9-02,"Tòa đôi, có 2 sảnh ở hai bên hõm giữa",0,ban_ve,1
+S9.03,Tòa S9.03,The Origami,cao_tang,10.8471860,106.8372160,S903;S9-03,,0,ban_ve,1
+S10.01,Tòa S10.01,The Origami,cao_tang,10.8444056,106.8390590,S1001;S10-01,,0,ban_ve,1
+S10.02,Tòa S10.02,The Origami,cao_tang,10.8451950,106.8386362,S1002;S10-02,,0,ban_ve,1
+S10.03,Tòa S10.03,The Origami,cao_tang,10.8466489,106.8390433,S1003;S10-03,,0,ban_ve,1
+S10.05,Tòa S10.05,The Origami,cao_tang,10.8472125,106.8397718,S1005;S10-05,,0,ban_ve,1
+S10.06,Tòa S10.06,The Origami,cao_tang,10.8463294,106.8400219,S1006;S10-06,,0,ban_ve,1
+S10.07,Tòa S10.07,The Origami,cao_tang,10.8451194,106.8397082,S1007;S10-07,,0,ban_ve,1
+S1.01,Tòa S1.01,The Rainbow,cao_tang,10.8369188,106.8305144,S101;S1-01,,0,ban_ve,1
+S1.02,Tòa S1.02,The Rainbow,cao_tang,10.8375119,106.8301291,S102;S1-02,,0,ban_ve,1
+S1.03,Tòa S1.03,The Rainbow,cao_tang,10.8383050,106.8303336,S103;S1-03,,0,ban_ve,1
+S1.05,Tòa S1.05,The Rainbow,cao_tang,10.8391450,106.8304935,S105;S1-05,,0,ban_ve,1
+S1.06,Tòa S1.06,The Rainbow,cao_tang,10.8387130,106.8311633,S106;S1-06,,0,ban_ve,1
+S1.07,Tòa S1.07,The Rainbow,cao_tang,10.8372353,106.8314148,S107;S1-07,,0,ban_ve,1
+S2.01,Tòa S2.01,The Rainbow,cao_tang,10.8377880,106.8319939,S201;S2-01,,0,ban_ve,1
+S2.02,Tòa S2.02,The Rainbow,cao_tang,10.8386260,106.8318087,S202;S2-02,,0,ban_ve,1
+S2.03,Tòa S2.03,The Rainbow,cao_tang,10.8385564,106.8325365,S203;S2-03,,0,ban_ve,1
+S2.05,Tòa S2.05,The Rainbow,cao_tang,10.8377214,106.8327394,S205;S2-05,,0,ban_ve,1
+S3.01,Tòa S3.01,The Rainbow,cao_tang,10.8390471,106.8338734,S301;S3-01,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,ban_ve,1
+S3.02,Tòa S3.02,The Rainbow,cao_tang,10.8395376,106.8343074,S302;S3-02,Lối hầm xe gần: Hầm xe Tòa nhà S3.01 S3.02 phân khu Rainbow,0,ban_ve,1
+S3.03,Tòa S3.03,The Rainbow,cao_tang,10.8387507,106.8347411,S303;S3-03,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,1,ban_ve,1
+S3.05,Tòa S3.05,The Rainbow,cao_tang,10.8382889,106.8343044,S305;S3-05,Lối hầm xe gần: Hầm xe Tòa nhà S3.03 S3.05 phân khu Rainbow,0,ban_ve,1
+S5.01,Tòa S5.01,The Rainbow,cao_tang,10.8402172,106.8369905,S501;S5-01,"Tòa đôi, có 2 sảnh ở hai bên hõm giữa",0,ban_ve,1
+S5.02,Tòa S5.02,The Rainbow,cao_tang,10.8411397,106.8371674,S502;S5-02,,0,ban_ve,1
+S5.03,Tòa S5.03,The Rainbow,cao_tang,10.8408742,106.8378213,S503;S5-03,,0,ban_ve,1
+BS7,Tòa BS7,The Tropical,cao_tang,10.8457010,106.8425732,,,0,ban_ve,1
+BS8,Tòa BS8,The Tropical,cao_tang,10.8461410,106.8415941,,,0,ban_ve,1
+BS9,Tòa BS9,The Tropical,cao_tang,10.8473250,106.8420029,,,0,ban_ve,1
+BS10,Tòa BS10,The Tropical,cao_tang,10.8469077,106.8426457,,,0,ban_ve,1
