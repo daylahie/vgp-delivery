@@ -156,6 +156,27 @@ def build_mode(mode, ids):
     return {"dist": D, "path": PATHS}, unreach
 
 
+def pack_graph(mode):
+    """Mạng đường gọn cho app tự tìm đường từ vị trí bất kỳ (bỏ sảnh, app tự gắn).
+
+    n: toạ độ nút (polyline, độ chính xác 1e-6); e: [u, v, …] theo cặp, u âm-trừ-1 nghĩa là chỉ đi được u→v.
+    """
+    with open(os.path.join(ROOT, "data", f"graph_{mode}.json"), encoding="utf-8") as f:
+        G = json.load(f)
+    lobby = set(G["lobbies"].values())
+    E = {(u, v) for u, v, _ in G["edges"] if u not in lobby and v not in lobby}
+    used = sorted({x for e in E for x in e}, key=lambda i: (round(G["nodes"][i][0], 3), G["nodes"][i][1]))
+    idx = {n: k for k, n in enumerate(used)}
+    out = []
+    for u, v in sorted((idx[u], idx[v]) for u, v in E):
+        if (used[v], used[u]) in E:
+            if u < v:
+                out += [u, v]
+        else:
+            out += [-u - 1, v]
+    return {"n": encode([G["nodes"][i] for i in used], 1e6), "e": out}
+
+
 def build_map(els, rows):
     """Lớp nền vector: ranh giới, đường, khối nhà (đã giản lược, mã hoá)."""
     bnd = next(e for e in els if e["type"] == "way" and e.get("tags", {}).get("name") == "Vinhomes Grand Park"
@@ -181,6 +202,9 @@ def build_map(els, rows):
                        "primary_link", "secondary_link", "tertiary_link")
         roads.append({"c": cls, "k": 1 if major else 0, "g": encode(simplify(g, MAP_SIMPLIFY_M))})
     known = {r["id"] for r in rows}
+    areas = [(e["tags"]["name"], s2.outer_ring_xy(e)) for e in els
+             if e["type"] != "node" and e is not bnd and e.get("tags", {}).get("landuse") == "residential"
+             and e["tags"].get("name") and s2.outer_ring_xy(e)]
     blds = []
     for e in els:
         t = e.get("tags", {})
@@ -192,7 +216,7 @@ def build_map(els, rows):
         c = s2.centroid_xy(r)
         if not near(ll(c), 200):
             continue
-        bid = s2.building_id(t, [], c)
+        bid = s2.building_id(t, areas, c) or s2.MANUAL_IDS.get(e["id"])
         ring = [ll(q) for q in r]
         blds.append({"id": bid if bid in known else "", "g": encode(simplify(ring, MAP_SIMPLIFY_M))})
     # khối trùng mã: chỉ giữ nhãn ở khối lớn nhất
@@ -225,6 +249,7 @@ def main():
     for m in MODES:
         print(f"  Tính ma trận {m}…", flush=True)
         modes[m], unreach[m] = build_mode(m, ids)
+        modes[m]["graph"] = pack_graph(m)
 
     print("  Dựng lớp nền bản đồ…", flush=True)
     mp = build_map(s2.load_osm(), rows)
@@ -240,7 +265,7 @@ def main():
         "aliases": [a.strip() for a in r["aliases"].split(";") if a.strip()], "note": r["note"],
     } for r in rows]
 
-    h = hashlib.sha1(json.dumps([ids, {m: modes[m]["dist"] for m in MODES}]).encode()).hexdigest()[:6]
+    h = hashlib.sha1(json.dumps([buildings, GATES, {m: modes[m]["dist"] for m in MODES}], ensure_ascii=False).encode()).hexdigest()[:6]
     data = {
         "version": f"{datetime.now():%Y.%m.%d}-{h}", "generated": datetime.now().isoformat(timespec="seconds"),
         "depot": depot, "gates": GATES, "buildings": buildings, "zones": zones, "defaults": DEFAULTS,

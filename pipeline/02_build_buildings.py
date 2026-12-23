@@ -38,7 +38,7 @@ _spec.loader.exec_module(s1)
 DEPOT_ID = "S3.03"
 COLUMNS = ["id", "name", "zone", "type", "lobby_lat", "lobby_lon", "aliases", "note",
            "is_depot", "lobby_src", "verified"]
-SRC_VALUES = ("osm_sanh", "osm_diem", "uoc_luong", "thu_cong")
+SRC_VALUES = ("osm_sanh", "osm_diem", "uoc_luong", "thu_cong", "ban_ve")   # ban_ve: lối vào trên bản vẽ mặt bằng
 TYPE_VALUES = ("cao_tang", "thap_tang")
 
 KNOWN_PREFIX = {"S", "BE", "BS", "GH", "OS"}
@@ -57,8 +57,10 @@ def zone_by_id(i):
     pre, blk = m.group(1), int(m.group(2) or 0)
     if pre == "S":
         return "The Rainbow" if blk <= 5 else "The Origami"
-    return {"BE": "The Beverly", "BS": "The Beverly Solari", "GH": "Glory Heights",
-            "OS": "The Oasis", "MCP": "Masteri Centre Point", "LUM": "Lumière Boulevard"}.get(pre, "")
+    if pre == "BS":   # The Tropical (BS7–10), The Oasis (BS11–16); khớp mô tả của khối nhà OSM. "The Sunset" (BS1–6) là tên cũ của Glory Heights
+        return "The Tropical" if blk <= 10 else "The Oasis"
+    return {"BE": "The Beverly", "GH": "Glory Heights", "OS": "The Opus One",
+            "MCP": "Masteri Centre Point", "LUM": "Lumière Boulevard"}.get(pre, "")
 
 
 # ---------------------------------------------------------------------------
@@ -400,7 +402,7 @@ def read_csv(path):
 def write_csv(path, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow({k: r.get(k, "") for k in COLUMNS})
@@ -491,7 +493,7 @@ def main():
     L.append("")
     L.append("Nguồn sảnh nháp của các tòa từ OSM:")
     lbl = {"osm_sanh": "điểm OSM ghi rõ 'Sảnh'", "osm_diem": "điểm 'Tòa X' sát mép tòa / tòa chỉ có điểm",
-           "uoc_luong": "ước lượng (mép tòa gần đường)", "thu_cong": "thủ công"}
+           "uoc_luong": "ước lượng (mép tòa gần đường)", "thu_cong": "thủ công", "ban_ve": "lối vào trên bản vẽ mặt bằng"}
     for k in SRC_VALUES:
         ids = [r["id"] for r in draft if r["lobby_src"] == k]
         if ids:

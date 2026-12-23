@@ -44,6 +44,7 @@ xy, ll, seg_closest, inside, ring_closest = s2.xy, s2.ll, s2.seg_closest, s2.ins
 
 CLIP_MARGIN = 300.0      # m – lấy đường ra ngoài ranh VGP
 SNAP_WARN = 50.0         # m – cảnh báo sảnh xa đường
+SNAP_MAX = 150.0         # m – tìm đường để gắn sảnh trong phạm vi này
 OVR_TOL = 15.0           # m – sai số tìm đoạn khi chặn/nối theo toạ độ
 NODE_MERGE = 8.0         # m – đầu lối tắt cách nút sẵn có dưới mức này thì dùng luôn nút đó
 MODES = ("moto", "walk")
@@ -205,6 +206,17 @@ def load_overrides():
     return o
 
 
+def crosses(p, q, ring):
+    """Đoạn p→q có đi xuyên qua khối nhà không (chạm mép ở đầu p thì không tính)."""
+    d = math.hypot(q[0] - p[0], q[1] - p[1])
+    if d < 1.0:
+        return False
+    n = max(3, int(d / 1.5))
+    return any(inside((p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n), ring)
+               and ring_closest((p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n), ring)[1] > 0.7
+               for k in range(1, n))
+
+
 def mode_set(m):
     m = (m or "both").lower()
     if m not in ("moto", "walk", "both"):
@@ -305,7 +317,26 @@ def build(els, rows, ovr, log):
             s["blocked"] = "+".join(modes)
             s["ovr_block"] = k
 
-    # --- Gắn sảnh
+    # --- Gắn sảnh: vào đoạn đường gần nhất mà đường nối không đi xuyên qua khối nhà nào
+    rings = [r for r in (s2.outer_ring_xy(e) for e in els
+                         if e["type"] != "node" and "building" in e.get("tags", {})) if r]
+
+    def snap(p, pred):
+        """(đoạn, điểm chiếu, khoảng cách, có xuyên nhà không)."""
+        near = [r for r in rings if ring_closest(p, r)[1] < SNAP_MAX]
+        cand = []
+        for s in net.segs:
+            if s["alive"] and s["tag"] in ("base", "add") and pred(s):
+                q, d = seg_closest(p, net.xy[s["u"]], net.xy[s["v"]])
+                if d < SNAP_MAX:
+                    cand.append((d, len(cand), s, q))
+        cand.sort(key=lambda c: c[:2])
+        for d, _, s, q in cand:
+            if not any(crosses(p, q, r) for r in near):
+                return s, q, d, False
+        s, q, d = net.nearest(p, lambda s: s["tag"] in ("base", "add") and pred(s))
+        return s, q, d, True
+
     lob = {}
     for r in rows:
         try:
@@ -316,7 +347,9 @@ def build(els, rows, ovr, log):
         L = net.node("L:" + r["id"], latlon)
         info = {"id": r["id"], "ll": latlon, "depot": r["is_depot"] == "1", "snap": {}}
         for m in MODES:
-            s, q, d = net.nearest(xy(latlon), lambda s, m=m: net.usable(s, m) and s["tag"] in ("base", "add"))
+            s, q, d, thru = snap(xy(latlon), lambda s, m=m: net.usable(s, m))
+            if s and thru:
+                log.append(f"CẢNH BÁO {r['id']} ({MODE_VI[m]}): không có đường nào trong {SNAP_MAX:.0f} m nối được mà không xuyên nhà")
             if not s:
                 info["snap"][m] = None
                 continue
@@ -327,9 +360,8 @@ def build(els, rows, ovr, log):
             if m == "walk":
                 # Người đi bộ cũng ra được đường xe: nối thêm vào đường xe gần nhất,
                 # tránh trường hợp lối bộ gần nhất là nhánh cụt phải đi vòng xa
-                s2_, q2, d2 = net.nearest(xy(latlon), lambda s: s["walk"] and (s["fwd"] or s["bwd"])
-                                          and s["alive"] and s["tag"] in ("base", "add"))
-                if s2_ and s2_ is not s:
+                s2_, q2, d2, thru2 = snap(xy(latlon), lambda s: s["walk"] and (s["fwd"] or s["bwd"]))
+                if s2_ and s2_ is not s and not thru2:
                     n2 = net.split(s2_, q2)
                     if n2 != n:
                         net.add(L, n2, hw="nối sảnh", tag="conn_walk", **a)
