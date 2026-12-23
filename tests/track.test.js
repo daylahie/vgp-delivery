@@ -55,6 +55,27 @@ ok(near(T.project([at(0, 0), at(0, 0)], at(3, 4)).dist, 5, 0.1), 'project: đư�
   ok(T.steady([f(0, 0, 5, 1000)], 60000) === null && T.steady([], 0) === null, 'steady: tín hiệu cũ hoặc chưa có thì trả null');
 }
 
+// hint: tuyến đi vào ngõ rồi quay ra (hai nhánh cách nhau 6 m), điểm chiếu không được nhảy sang nhánh kia
+{
+  const loop = [at(0, 0), at(300, 0), at(300, 6), at(0, 6)], p = at(100, 4);   // GPS lệch về phía nhánh quay ra
+  ok(near(T.project(loop, p).along, 506, 2), 'project: không có hint thì lấy nhánh gần nhất (nhánh ra)');
+  const h = T.project(loop, p, {along: 95, slack: 25});
+  ok(near(h.along, 100, 2) && near(h.near, 2, .1), 'project: có hint thì giữ nhánh đang đi');
+  ok(near(T.project(loop, at(300, 3), {along: 298, slack: 25}).along, 303, 3), 'project: đi tới chỗ quay đầu thì sang nhánh ra bình thường');
+  const far = T.project([at(0, 0), at(1000, 0)], at(900, 0), {along: 10, slack: 20});
+  ok(near(far.along, 900, 1), 'project: mất tín hiệu lâu rồi hiện ở xa thì vẫn bắt kịp');
+}
+
+// match: bám chấm vào tuyến khi ở sát tuyến
+{
+  const f = (e, n, acc, heading) => ({lat: at(e, n)[0], lon: at(e, n)[1], acc, heading}), m = (fix, max) => T.match(fix, T.project(L, [fix.lat, fix.lon]), L, max);
+  const a = m(f(100, 12, 10, 80));
+  ok(a.matched && T.distance([a.lat, a.lon], at(100, 0)) < .5 && near(a.heading, 90, .5), 'match: cách tuyến 12 m thì đặt chấm lên đường, mũi tên dọc theo đường');
+  ok(!m(f(100, 35, 10)).matched && !m(f(100, 25, 10)).matched, 'match: xa hơn sai số GPS thì giữ nguyên vị trí');
+  ok(m(f(100, 25, 20)).matched && !m(f(100, 18, 20), 15).matched, 'match: GPS kém thì nới, đi bộ thì siết');
+  ok(near(m(f(100, 5, 10, 270)).heading, 270, .1), 'match: chạy ngược chiều tuyến thì giữ hướng thật');
+}
+
 // OffRoute: phải xa liên tục đủ lâu; quay lại gần đường thì xoá
 const w = new T.OffRoute(40, 10000);
 ok(!w.update(60, 0) && !w.update(60, 9000), 'OffRoute: xa 9 giây chưa báo');

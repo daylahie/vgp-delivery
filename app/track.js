@@ -2,6 +2,7 @@
  * Theo dõi vị trí so với tuyến đang đi (các phép tính thuần, không đụng giao diện).
  * Dùng được trong trình duyệt và Node (cho test).
  *  - project: chiếu một điểm lên đường gấp khúc -> khoảng cách tới đường, đã đi bao xa, còn bao xa
+ *  - match: bám chấm vị trí vào tuyến khi đang ở sát tuyến
  *  - split: tách đường thành phần đã đi và phần còn lại tại điểm chiếu
  *  - OffRoute: báo lệch tuyến khi xa đường quá ngưỡng liên tục một lúc (tránh báo nhầm vì GPS nhảy)
  *  - bearing / distance: hướng và khoảng cách giữa hai điểm [vĩ độ, kinh độ]
@@ -27,25 +28,31 @@
 
   /**
    * Chiếu điểm p lên đường gấp khúc path ([[lat, lon], ...]).
-   * @returns {{dist:number, along:number, total:number, seg:number, t:number, pt:number[]}}
-   *   dist: khoảng cách từ p tới đường (m); along: đã đi dọc đường (m); total: độ dài cả đường (m);
-   *   seg, t: đoạn gần nhất và vị trí trong đoạn (0–1); pt: điểm chiếu [lat, lon].
+   * hint = {along, slack}: lần trước đã đi được along mét, từ đó tới giờ chỉ có thể xê dịch chừng slack mét. Tuyến có thể
+   * chạy qua cùng một chỗ hai lần (đi vào rồi quay ra); nhờ hint mà điểm chiếu không nhảy sang nhánh kia.
+   * @returns {{dist:number, along:number, total:number, seg:number, t:number, pt:number[], near:number}}
+   *   dist: khoảng cách từ p tới điểm chiếu (m); along: đã đi dọc đường (m); total: độ dài cả đường (m);
+   *   seg, t: đoạn được chọn và vị trí trong đoạn (0–1); pt: điểm chiếu [lat, lon]; near: khoảng cách ngắn nhất tới cả đường (m).
    */
-  function project(path, p) {
+  function project(path, p, hint) {
     const kx = kxAt(p[0]);
     const xy = q => [(q[1] - p[1]) * kx, (q[0] - p[0]) * KY];   // p là gốc toạ độ
-    let total = 0, best = {dist: Infinity, along: 0, seg: 0, t: 0};
+    let total = 0, near = Infinity, score = Infinity, best = {dist: Infinity, along: 0, seg: 0, t: 0};
     for (let i = 0; i < path.length - 1; i++) {
       const [ax, ay] = xy(path[i]), [bx, by] = xy(path[i + 1]);
       const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
       const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (len * len))) : 0;
       const d = Math.hypot(ax + t * dx, ay + t * dy);
-      if (d < best.dist) best = {dist: d, along: total + t * len, seg: i, t};
+      const along = total + t * len;
+      // xa chỗ lần trước hơn mức có thể đi thì bị trừ điểm (tối đa 30 m, để vẫn bắt kịp nếu lần trước sai)
+      const sc = d + (hint ? Math.min(30, Math.max(0, Math.abs(along - hint.along) - hint.slack) * .3) : 0);
+      if (d < near) near = d;
+      if (sc < score) { score = sc; best = {dist: d, along, seg: i, t}; }
       total += len;
     }
-    if (path.length < 2) return {dist: path.length ? distance(path[0], p) : Infinity, along: 0, total: 0, seg: 0, t: 0, pt: path[0] || p};
+    if (path.length < 2) { const d = path.length ? distance(path[0], p) : Infinity; return {dist: d, near: d, along: 0, total: 0, seg: 0, t: 0, pt: path[0] || p}; }
     const a = path[best.seg], b = path[best.seg + 1];
-    return Object.assign(best, {total, pt: [a[0] + (b[0] - a[0]) * best.t, a[1] + (b[1] - a[1]) * best.t]});
+    return Object.assign(best, {total, near, pt: [a[0] + (b[0] - a[0]) * best.t, a[1] + (b[1] - a[1]) * best.t]});
   }
 
   /** Tách đường tại điểm chiếu: done = từ đầu tới điểm chiếu, rest = từ điểm chiếu tới cuối. */
@@ -81,7 +88,22 @@
     return {lat: lat / w, lon: lon / w, acc: Math.min(...use.map(f => f.acc)), n: use.length};
   }
 
-  const api = {distance, bearing, project, split, steady, OffRoute};
+  /**
+   * Bám tuyến: vị trí nên hiện trên bản đồ. Đang ở sát tuyến thì đặt chấm lên đúng mặt đường (GPS giữa các tòa cao trôi cỡ 10 m,
+   * bám tuyến giảm sai số còn khoảng một nửa); xa hơn mức sai số cho phép thì giữ nguyên vị trí GPS.
+   * fix = {lat, lon, acc, heading}; pr = kết quả project; path = tuyến; max = mức xa nhất còn bám (m).
+   */
+  function match(fix, pr, path, max = 30) {
+    if (!pr || pr.dist > Math.min(max, Math.max(20, (fix.acc || 0) * 1.5))) return fix;
+    const out = Object.assign({}, fix, {lat: pr.pt[0], lon: pr.pt[1], matched: true});
+    if (fix.heading != null && path[pr.seg + 1]) {   // mũi tên chỉ dọc theo đường nếu đang chạy gần đúng hướng đó
+      const b = bearing(path[pr.seg], path[pr.seg + 1]), diff = Math.abs((b - fix.heading + 540) % 360 - 180);
+      if (diff < 60) out.heading = b;
+    }
+    return out;
+  }
+
+  const api = {distance, bearing, project, split, steady, match, OffRoute};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VgpTrack = api;
 })(typeof self !== 'undefined' ? self : this);
