@@ -1,16 +1,16 @@
-BÁO CÁO MA TRẬN KHOẢNG CÁCH – 2026-12-23 04:29
+BÁO CÁO MA TRẬN KHOẢNG CÁCH – 2026-12-23 04:40
 
-Phiên bản dữ liệu: 2026.12.23-760f09
+Phiên bản dữ liệu: 2026.12.23-a046a8
 Số điểm: 73 · kích thước app/data/data.json: 0.77 MB (giới hạn 8 MB)
 [moto] cặp không tới được: 0
 [walk] cặp không tới được: 0
 
 KIỂM TRA NGẪU NHIÊN 10 CẶP (đối chiếu thực tế)
 Từ      Đến        Thẳng   Xe máy  Về (xm)   Đi bộ  Hệ số xe máy
-S3.03   GH1          944     2071     1359    1343  2.19
+S3.03   GH1          941     2068     1355    1339  2.20
 BE5     S1.01       1801     2251     2386    2224  1.25
 OS1     MCP-C        252      409      391     387  1.62
-GH5     BS16         352      700      700     456  1.99
+GH5     BS16         378      739      739     496  1.95
 S10.03  BS12         485      892      963     892  1.84
 S6.03   BE6          855     1102     1104    1084  1.29
 BE5     BS12         314      827      827     827  2.63

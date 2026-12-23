@@ -1,16 +1,16 @@
 NGUỒN VỊ TRÍ SẢNH – 2026-12-23
 
-Lối vào lấy từ bản vẽ mặt bằng của chủ đầu tư đăng trên vinhomesgpark.vn, đưa lên toạ độ bằng cách khớp hình khối tòa nhà
+Lối vào lấy từ bản vẽ mặt bằng của chủ đầu tư đăng trên vinhomesgpark.vn, grandpark-vinhomes.com và land24.vn, đưa lên toạ độ bằng cách khớp hình khối tòa nhà
 trong bản vẽ với khối nhà OSM (xoay + co giãn + tịnh tiến). "Khớp" = tỉ lệ diện tích trùng nhau; bản vẽ không tô màu lõi thang nên
 tối đa khoảng 0,8. Tòa cùng mẫu: hình khối trùng mẫu có bản vẽ (0,97–1,00).
 Kiểm chứng: S3.01 và S3.02 là hai tòa OSM ghi rõ "Sảnh chờ"; kết quả lệch 0 m và 1 m.
 
 Tòa      Dời (m)   Khớp  Nguồn
-GH1           31      —  làn đón khách trên mặt bằng tổng thể
-GH2           40   0.96  tòa cùng mẫu thiết kế
-GH3           40   0.98  tòa cùng mẫu thiết kế
-GH5           42      —  CHƯA CHẮC – suy từ sân lát trước tòa trên mặt bằng tổng thể
-GH6           36      —  làn đón khách trên mặt bằng tổng thể
+GH1            4   0.78  mũi tên lối vào trên mặt bằng của tòa (tầng 1)
+GH2            3   0.77  mũi tên lối vào trên mặt bằng của tòa (tầng 1)
+GH3           ≤2   0.77  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+GH5           28   0.78  mũi tên lối vào trên mặt bằng của tòa (tầng 1); trùng nhánh đường OSM dẫn tới cửa
+GH6           ≤2   0.68  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
 LUM-A         16      —  điểm đón/trả khách trên mặt bằng tổng thể
 LUM-B          5      —  điểm đón/trả khách trên mặt bằng tổng thể
 LUM-C          7      —  điểm đón/trả khách trên mặt bằng tổng thể
@@ -31,10 +31,10 @@ BS11          39   0.76  mũi tên lối vào trên mặt bằng của tòa
 BS12          40   0.76  mũi tên lối vào trên mặt bằng của tòa
 BS15          39   0.73  mũi tên lối vào trên mặt bằng của tòa
 BS16          15   0.70  mũi tên lối vào trên mặt bằng của tòa
-OS1           41   0.67  mũi tên lối vào trên mặt bằng của tòa
-OS2            4      —  mũi tên lối vào trên mặt bằng tổng thể
-OS3           39      —  mũi tên lối vào trên mặt bằng tổng thể
-OS5           43   0.68  mũi tên lối vào trên mặt bằng của tòa
+OS1           ≤2   0.71  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+OS2           ≤2   0.69  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+OS3           ≤2   0.72  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+OS5           ≤2   0.68  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
 S6.01          1   0.80  mũi tên lối vào trên mặt bằng của tòa
 S6.02          5   0.76  mũi tên lối vào trên mặt bằng của tòa
 S6.03          2   0.80  mũi tên lối vào trên mặt bằng của tòa
@@ -61,8 +61,8 @@ S1.02          3   0.72  mũi tên lối vào trên mặt bằng của tòa
 S1.03          0   0.68  mũi tên lối vào trên mặt bằng của tòa
 S1.05         34   0.67  mũi tên lối vào trên mặt bằng của tòa
 S1.06         11   0.72  mũi tên lối vào trên mặt bằng của tòa
-S1.07         34   1.00  tòa cùng mẫu thiết kế
-S2.01         26   0.64  mũi tên lối vào trên mặt bằng của tòa
+S1.07         ≤2   0.61  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+S2.01         26      —  CẦN XÁC NHẬN – phía tây theo dấu lối vào trên mặt bằng tổng thể và nhãn OSM; mặt bằng căn hộ lại vẽ phía đông
 S2.02          0   0.68  mũi tên lối vào trên mặt bằng của tòa
 S2.03          1   0.67  mũi tên lối vào trên mặt bằng của tòa
 S2.05          4   0.68  mũi tên lối vào trên mặt bằng của tòa
@@ -73,7 +73,12 @@ S3.05          1   0.60  mũi tên lối vào trên mặt bằng của tòa
 S5.01         16   0.71  mũi tên lối vào trên mặt bằng của tòa
 S5.02         33   0.69  mũi tên lối vào trên mặt bằng của tòa
 S5.03         49   0.68  mũi tên lối vào trên mặt bằng của tòa
-BS7           27   1.00  tòa cùng mẫu thiết kế
-BS8           57   0.98  tòa cùng mẫu thiết kế
-BS9           48   0.99  tòa cùng mẫu thiết kế
-BS10          56   0.98  tòa cùng mẫu thiết kế
+BS7           ≤2   0.65  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+BS8           ≤2   0.62  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+BS9           ≤2   0.66  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+BS10          ≤2   0.63  mũi tên lối vào trên mặt bằng của tòa (kiểm chứng vị trí suy từ trước)
+
+Đối chiếu nguồn thứ hai:
+- 8 tòa The Rainbow có hai bộ bản vẽ độc lập: lệch nhau 0,2–2,6 m.
+- 14 tòa trước đây phải suy từ tòa cùng mẫu hoặc sân đón khách, nay có bản vẽ riêng: 13 tòa trùng (≤ 4 m), chỉ GH5 phải dời 28 m.
+- Nhãn OSM lệch ghim hơn 8 m: hoặc nằm trong khối nhà (nhãn tòa, không phải cửa), hoặc cùng phía với ghim.

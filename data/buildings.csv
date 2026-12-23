@@ -1,8 +1,8 @@
 ﻿id,name,zone,type,lobby_lat,lobby_lon,aliases,note,is_depot,lobby_src,verified
-GH1,Tòa GH1,Glory Heights,cao_tang,10.8434844,106.8419309,,,0,ban_ve,1
-GH2,Tòa GH2,Glory Heights,cao_tang,10.8434923,106.8410782,,,0,ban_ve,1
+GH1,Tòa GH1,Glory Heights,cao_tang,10.8434525,106.8419173,,,0,ban_ve,1
+GH2,Tòa GH2,Glory Heights,cao_tang,10.8435021,106.8410557,,,0,ban_ve,1
 GH3,Tòa GH3,Glory Heights,cao_tang,10.8447733,106.8412835,,,0,ban_ve,1
-GH5,Tòa GH5,Glory Heights,cao_tang,10.8450858,106.8421568,,Vị trí sảnh chưa chắc chắn,0,ban_ve,1
+GH5,Tòa GH5,Glory Heights,cao_tang,10.8448449,106.8420691,,,0,ban_ve,1
 GH6,Tòa GH6,Glory Heights,cao_tang,10.8442526,106.8422167,,,0,ban_ve,1
 LUM-A,Lumière Boulevard – Tower A,Lumière Boulevard,cao_tang,10.8404339,106.8395136,Lumiere A;Lumière A,,0,ban_ve,1
 LUM-B,Lumière Boulevard – Tower B,Lumière Boulevard,cao_tang,10.8397488,106.8401548,Lumiere B;Lumière B,,0,ban_ve,1

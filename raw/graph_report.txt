@@ -1,13 +1,12 @@
-BÁO CÁO MẠNG ĐƯỜNG – 2026-12-23 04:28
+BÁO CÁO MẠNG ĐƯỜNG – 2026-12-23 04:40
 
 Đường xe máy: 64.3 km (một chiều 11.3 km) · Đường đi bộ: 97.2 km
 Hiệu chỉnh tay: allow_ways=0, oneway_overrides=0, block_edges=8, add_edges=1
 
 [Xe máy] 4767 cạnh có hướng · sảnh liên thông: 73/73 · sạch
-[Đi bộ] 10502 cạnh có hướng · sảnh liên thông: 73/73 · sạch
+[Đi bộ] 10498 cạnh có hướng · sảnh liên thông: 73/73 · sạch
 
-Sảnh cách đường > 50 m: 3
-    - GH5 (Xe máy): 56.4 m
+Sảnh cách đường > 50 m: 2
     - OS1 (Xe máy): 63.0 m
     - OS1 (Đi bộ): 63.0 m
 
@@ -19,7 +18,7 @@ Mã          Xe máy   Đi bộ
 GH1           22.6    14.0
 GH2           19.5    11.1
 GH3           22.6    15.9
-GH5           56.4    47.1
+GH5            4.0     4.0
 GH6           23.5    14.8
 LUM-A         35.1    35.1
 LUM-B         31.2    31.2
