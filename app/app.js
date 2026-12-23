@@ -1,7 +1,7 @@
 /* Giao VGP – giao diện. Dữ liệu: data/data.json (sinh bởi pipeline/04_build_matrix.py) */
 (function () {
   'use strict';
-  const APP_VERSION = '1.4.2';
+  const APP_VERSION = '1.5.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
@@ -28,6 +28,8 @@
     route: LS.get('route', null),   // {mode, sel, order, cost, exact, ms}
     trip: LS.get('trip', null),     // {mode, order, done, started, plan}
     history: LS.get('history', []),
+    pins: LS.get('pins', {}),       // sảnh tự ghim: {id: {la, lo, a, t}}
+    stops: LS.get('stops', {}),     // vị trí lúc bấm "Đã giao xong": {id: [{la, lo, a, t, trip}]}
     open: new Set(),
   };
 
@@ -93,6 +95,37 @@
     const r = await runSolver('gates', {dist: D.modes[mode].dist, gates: ixs(gateList()), stops: ixs(stops)});
     const out = a => ({start: idOf(a.start), end: idOf(a.end), cost: a.cost, exact: a.exact, order: a.order.map(idOf)});
     return {alts: r.alts.map(out), pick: out(r.pick), ms: r.ms};
+  }
+
+  // ---------- Vị trí sảnh thật ----------
+  // Dữ liệu gốc chỉ ước lượng vị trí sảnh. App sửa dần bằng GPS: tự ghim tại chỗ, hoặc học từ các lần bấm "Đã giao xong"
+  // (từ 3 lần trở lên, lấy trung vị). Chỉ lưu trên máy; ma trận khoảng cách được tính lại ngay trên máy.
+  const routers = {};
+  const router = mode => routers[mode] || (D.modes[mode].graph ? (routers[mode] = new VgpRouter.Router(D.modes[mode].graph)) : null);
+  const truePos = id => S.pins[id] ? [S.pins[id].la, S.pins[id].lo] : VgpRouter.learnedPos(S.stops[id]);
+  function applyPos(ids) {
+    const moved = [];
+    ids.forEach(id => {
+      const p = id in IDX && truePos(id); if (!p) return;
+      const b = B(id);
+      if (!b.orig) b.orig = [b.lat, b.lon];
+      if (VgpTrack.distance([b.lat, b.lon], p) < 3) return;
+      [b.lat, b.lon] = p; moved.push(IDX[id]);
+    });
+    if (!moved.length) return;
+    const pts = D.buildings.map(b => [b.lat, b.lon]);
+    for (const m of Object.keys(D.modes)) if (router(m)) VgpRouter.moveStops(router(m), D.modes[m], pts, moved);
+  }
+  function recordStop(id) {
+    if (!gpsPos || Date.now() - gpsPos.t > STALE_MS || gpsPos.acc > 30) return;
+    if (VgpTrack.distance([gpsPos.lat, gpsPos.lon], B(id).orig || [B(id).lat, B(id).lon]) > 150) return;   // bấm muộn khi đã đi xa
+    const a = S.stops[id] || (S.stops[id] = []);
+    a.push({la: +gpsPos.lat.toFixed(6), lo: +gpsPos.lon.toFixed(6), a: Math.round(gpsPos.acc), t: Date.now(), trip: S.trip.started});
+    S.stops[id] = a.slice(-12); LS.set('stops', S.stops);
+  }
+  function unrecordStop(id) {
+    const a = S.stops[id];
+    if (a && a.length && a[a.length - 1].trip === S.trip.started) { a.pop(); LS.set('stops', S.stops); }
   }
 
   // ---------- Điều hướng ----------
@@ -191,12 +224,17 @@
       const onRoute = !!pr && pr.dist <= OFF_ROUTE_M;
       live = {
         proj: onRoute ? pr : null,
-        remain: onRoute ? Math.max(0, pr.total - pr.along) : toTarget,   // trên tuyến: theo đường thật; ngoài tuyến: đường chim bay
+        // trên tuyến: phần còn lại của chặng; ngoài tuyến: tìm đường mới từ chỗ đang đứng (không có mạng đường thì chim bay)
+        remain: onRoute ? Math.max(0, pr.total - pr.along) : routedDist(here, [target.lat, target.lon], toTarget),
         toTarget, near: toTarget <= NEAR_M,
         off: offWatch.update(pr ? pr.dist : 0, gpsPos.t) && toTarget > 60,   // xa tuyến liên tục, và chưa tới nơi
       };
     } else offWatch.reset();
     refreshTripUi(first);
+  }
+  function routedDist(a, b, fallback) {
+    const rt = router(S.trip.mode), d = rt ? rt.route(a, b, gpsPos.heading).d : -1;
+    return d >= 0 ? d : fallback;
   }
   // Phần đã đi của chặng đang đi tô xám
   function progressData() {
@@ -209,7 +247,7 @@
   function refreshTripUi(first) {
     if (!S.trip || !tripRd) { renderNextPill(); return; }
     const st = tripState(), pd = progressData();
-    if ($('tDist')) $('tDist').textContent = fmtDist(live ? live.remain : (st.next ? dist(S.trip.mode, st.cur, st.next) : dist(S.trip.mode, st.cur, S.trip.end)));
+    if ($('tDist')) $('tDist').textContent = fmtDist(live ? live.remain : legDist(st));
     $('bOff').style.display = live && live.off ? 'block' : 'none';
     const key = (st.next || 'end') + ':' + S.trip.done.length, near = !!(live && live.near);
     $('bDone').classList.toggle('near', near);
@@ -243,7 +281,7 @@
     const P = D.modes[mode].path, legs = [];
     for (let i = 0; i < seq.length - 1; i++) {
       const enc = P[IDX[seq[i]]][IDX[seq[i + 1]]];
-      legs.push(enc ? decode(enc) : [[B(seq[i]).lat, B(seq[i]).lon], [B(seq[i + 1]).lat, B(seq[i + 1]).lon]]);
+      legs.push(enc ? (typeof enc === 'string' ? decode(enc) : enc) : [[B(seq[i]).lat, B(seq[i]).lon], [B(seq[i + 1]).lat, B(seq[i + 1]).lon]]);
     }
     const nextIdx = nextId === undefined ? -1 : (nextId ? seq.indexOf(nextId, 1) : seq.length - 1);
     const stops = seq.slice(0, -1).map((id, i) => ({lat: B(id).lat, lon: B(id).lon, id: i ? id : '', label: String(i),
@@ -459,6 +497,9 @@
     if (![R.start, R.end, ...R.order].every(id => id in IDX)) { S.route = null; LS.del('route'); return renderGo(); }
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === R.mode));
     const n = R.order.length, seq = [R.start, ...R.order, R.end];
+    // vị trí sảnh có thể đã được sửa sau khi tính: cập nhật lại quãng đường
+    const costOf = a => [...a.order, a.end].reduce((s, id, i) => s + dist(R.mode, i ? a.order[i - 1] : a.start, id), 0);
+    R.cost = costOf(R); (R.alts || []).forEach(a => a.cost = costOf(a));
     $('gateRow').style.display = R.alts && R.alts.length > 1 ? 'flex' : 'none';
     $('gateTxt').textContent = gateText(R.start, R.end);
     $('pDist').textContent = fmtDist(R.cost);
@@ -509,26 +550,30 @@
 
   function tripState() {
     const T = S.trip, done = new Set(T.done), left = T.order.filter(id => !done.has(id));
-    return {T, done, left, next: left[0] || null, cur: T.done.length ? T.done[T.done.length - 1] : T.start};
+    const next = left[0] || null;
+    // leg: chặng đang đi được tính lại từ chỗ đang đứng (chỉ đúng cho lần giao này và tòa này)
+    const leg = T.from && T.from.n === T.done.length && T.from.id === (next || T.end) ? T.from : null;
+    return {T, done, left, next, leg, cur: T.done.length ? T.done[T.done.length - 1] : T.start};
   }
+  const legDist = st => st.leg ? st.leg.d : dist(st.T.mode, st.cur, st.next || st.T.end);
   function remaining(st) {
-    let d = 0, p = st.cur;
-    for (const id of st.left) { d += dist(st.T.mode, p, id); p = id; }
-    return d + dist(st.T.mode, p, st.T.end);
+    const seq = [...st.left, st.T.end];
+    return seq.reduce((d, id, i) => d + (i ? dist(st.T.mode, seq[i - 1], id) : legDist(st)), 0);
   }
   function renderTrip() {
     const st = tripState(), T = st.T, n = T.order.length, k = T.done.length;
     $('tProg').textContent = `${k}/${n}`;
     $('tBar').style.width = (n ? k / n * 100 : 0) + '%';
+    $('bFix').style.display = router(T.mode) && (st.next || k) ? '' : 'none';
     if (st.next) {
-      const b = B(st.next);
+      const b = B(st.next), note = truePos(st.next) && /^Sảnh ước lượng/.test(b.note) ? '' : b.note;
       $('tNext').innerHTML = `<div class="lbl">Tòa tiếp theo</div><div class="big">${esc(st.next)}</div>
-        <div class="sub">${esc(b.zone)} · <span id="tDist">${fmtDist(dist(T.mode, st.cur, st.next))}</span></div>
-        ${b.note ? `<div class="note">${esc(b.note)}</div>` : ''}`;
+        <div class="sub">${esc(b.zone)} · <span id="tDist">${fmtDist(legDist(st))}</span></div>
+        ${note ? `<div class="note">${esc(note)}</div>` : ''}`;
       $('bDone').textContent = 'Đã giao xong';
     } else {
       $('tNext').innerHTML = `<div class="lbl">Đã giao hết ${n} tòa</div><div class="big">Về ${esc(T.end)}</div>
-        <div class="sub"><span id="tDist">${fmtDist(dist(T.mode, st.cur, T.end))}</span></div>`;
+        <div class="sub"><span id="tDist">${fmtDist(legDist(st))}</span></div>`;
       $('bDone').textContent = 'Kết thúc chuyến';
     }
     $('bUndo').style.display = k ? '' : 'none';
@@ -537,15 +582,16 @@
     $('tripList').innerHTML = seq.map((id, i) => {
       const last = i === seq.length - 1, isDone = i > 0 && !last && st.done.has(id);
       const cls = isDone ? 'done' : (id === st.next && i > 0 && !last) || (!st.next && last) ? 'cur' : '';
-      return swipeRow(stopRow(id, i, last, i ? dist(T.mode, seq[i - 1], id) : null, cls), i && !last && !isDone ? id : null);
+      return swipeRow(stopRow(id, i, last, i ? (i === k + 1 ? legDist(st) : dist(T.mode, seq[i - 1], id)) : null, cls), i && !last && !isDone ? id : null);
     }).join('');
     const sk = (T.skipped || []).filter(id => id in IDX);
     $('skipSec').style.display = $('skipList').style.display = sk.length ? '' : 'none';
     $('skipList').innerHTML = sk.map(id => `<div class="stop"><span class="num">–</span><div><div class="id">${esc(id)}</div><div class="z">${esc(B(id).zone)}</div></div>
       <button class="link" data-add="${esc(id)}" style="margin-left:auto">Thêm lại</button></div>`).join('');
     const rd = routeData(T.mode, seq, st.next, st.done);
-    rd.nextId = st.next; rd.nextLeg = st.next ? dist(T.mode, st.cur, st.next) : null;
+    rd.nextId = st.next; rd.nextLeg = st.next ? legDist(st) : null;
     const li = rd.legState.indexOf('next');
+    if (li >= 0 && st.leg) rd.legs[li] = st.leg.path;   // đã tính lại từ chỗ đang đứng
     rd.focus = li >= 0 ? rd.legs[li] : null;   // bản đồ nhỏ chỉ hiện chặng đang đi
     tripRd = rd;
     showMini('trip', 'mapTrip', rd);
@@ -599,13 +645,14 @@
   $('bDone').onclick = () => {
     const st = tripState();
     if (!st.next) return endTrip();
+    recordStop(st.next);
     S.trip.done.push(st.next); LS.set('trip', S.trip);
     if (navigator.vibrate) navigator.vibrate(30);
     renderGo();
   };
   $('bUndo').onclick = () => {
     if (!S.trip || !S.trip.done.length) return;
-    const id = S.trip.done.pop(); LS.set('trip', S.trip); renderGo(); toast(`Đã trả lại ${id}`);
+    const id = S.trip.done.pop(); unrecordStop(id); LS.set('trip', S.trip); renderGo(); toast(`Đã trả lại ${id}`);
   };
   $('bReplan').onclick = () => {
     const st = tripState();
@@ -618,16 +665,28 @@
       el.querySelector('#rGps').onclick = () => { closeSheet(); replanFromGps(); };
     });
   };
-  // Tính lại từ tòa gần chỗ đang đứng nhất
+  // Tính lại từ đúng chỗ đang đứng (dữ liệu cũ chưa có mạng đường thì lấy tòa gần nhất)
+  async function replanFromPoint(p, heading) {
+    const st = tripState(), T = st.T, rt = router(T.mode), M = D.modes[T.mode];
+    const tree = rt.tree(rt.snap(p, heading)), to = id => rt.reach(tree, rt.snap([B(id).lat, B(id).lon]));
+    const row = D.buildings.map(b => { const d = to(b.id).d; return d < 0 ? 1e7 : Math.round(d); });
+    const r = await runSolver('route', {dist: M.dist.concat([row]), start: M.dist.length, end: IDX[T.end], stops: ixs(st.left)});
+    T.order = [...T.done, ...r.order.map(idOf)];
+    const first = T.order[T.done.length] || T.end, leg = to(first);
+    T.from = leg.d < 0 ? null : {n: T.done.length, id: first, d: Math.round(leg.d), path: leg.path.map(q => [+q[0].toFixed(6), +q[1].toFixed(6)])};
+    LS.set('trip', T); offWatch.reset(); renderGo();
+    toast(`Đã tính lại từ chỗ bạn đứng · còn ${fmtDist(remaining(tripState()))}`);
+  }
   function replanFromGps() {
     if (!('geolocation' in navigator)) return toast('Máy không hỗ trợ định vị');
-    const go = (la, lo) => {
+    const go = (la, lo, heading) => {
+      if (router(S.trip.mode)) return replanFromPoint([la, lo], heading);
       const kx = Math.cos(la * Math.PI / 180);
       let best = D.depot, bd = Infinity;
       D.buildings.forEach(b => { const d = Math.hypot(b.lat - la, (b.lon - lo) * kx); if (d < bd) { bd = d; best = b.id; } });
       replanFrom(best);
     };
-    if (gpsPos && Date.now() - gpsPos.t < 30000) return go(gpsPos.lat, gpsPos.lon);
+    if (gpsPos && Date.now() - gpsPos.t < 30000) return go(gpsPos.lat, gpsPos.lon, gpsPos.heading);
     toast('Đang tìm vị trí…');
     navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude),
       () => toast('Không lấy được vị trí. Hãy cho phép định vị trong Cài đặt của máy.', 3500),
@@ -637,13 +696,36 @@
   async function replanFrom(startId) {
     const st = tripState(), before = remaining(st);
     const r = await solve(st.T.mode, startId, st.T.end, st.left);
-    S.trip.order = [...S.trip.done, ...r.order];
+    S.trip.order = [...S.trip.done, ...r.order]; S.trip.from = null;
     LS.set('trip', S.trip); offWatch.reset(); renderGo();
     const after = remaining(tripState());
     toast(after < before - 5 ? `Đã sắp xếp lại · ngắn hơn ${fmtDist(before - after)}` : 'Đã sắp xếp lại đường đi');
   }
+  // Ghim lại sảnh ngay tại chỗ đang đứng: tòa đang giao, hoặc tòa vừa giao xong
+  $('bFix').onclick = () => {
+    const st = tripState(), prev = st.T.done[st.T.done.length - 1], ids = [st.next, prev].filter(Boolean);
+    const fresh = gpsPos && Date.now() - gpsPos.t < STALE_MS, ok = fresh && gpsPos.acc <= 30;
+    const away = id => VgpTrack.distance([gpsPos.lat, gpsPos.lon], [B(id).lat, B(id).lon]);
+    const near = ok ? ids.filter(id => away(id) <= 300) : [];
+    sheet(`<h3>Sửa vị trí sảnh</h3><p class="mut">${!fresh ? 'Chưa có tín hiệu GPS. Ra chỗ thoáng rồi thử lại.'
+      : !ok ? `GPS đang sai số ${Math.round(gpsPos.acc)} m. Ra chỗ thoáng, chờ vài giây rồi thử lại.`
+      : !near.length ? 'Bạn đang ở xa tòa này. Tới đúng sảnh rồi ghim.'
+      : `Đứng ngay sảnh hoặc chỗ dừng xe rồi ghim. Từ nay app dẫn tới đúng chỗ này. GPS sai số khoảng ${Math.round(gpsPos.acc)} m.`}</p>` +
+      near.map((id, i) => `<button class="btn${i ? ' ghost' : ''}" data-pin="${esc(id)}">Ghim ${esc(id)}${id === prev ? ' (vừa giao)' : ''} ở đây</button>`).join('') +
+      `<button class="btn ghost" id="mNo">Đóng</button>`, el => {
+      el.querySelector('#mNo').onclick = closeSheet;
+      el.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+        const id = b.dataset.pin, d = away(id);
+        S.pins[id] = {la: +gpsPos.lat.toFixed(6), lo: +gpsPos.lon.toFixed(6), a: Math.round(gpsPos.acc), t: Date.now()}; LS.set('pins', S.pins);
+        if (S.trip.from && S.trip.from.id === id) S.trip.from = null;
+        applyPos([id]); LS.set('trip', S.trip); closeSheet(); renderGo();
+        toast(`Đã ghim ${id} · dời ${fmtDist(d)}`);
+      });
+    });
+  };
   function finishTrip() {
     const T = S.trip;
+    applyPos(T.done);
     S.history.unshift({at: Date.now(), mode: T.mode, n: T.order.length, done: T.done.length, plan: T.plan,
       mins: Math.round((Date.now() - T.started) / 60000)});
     S.history = S.history.slice(0, 20); LS.set('history', S.history);
@@ -670,12 +752,23 @@
       <div class="id">${esc(p.name)}</div><div class="z" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.ids.join(', '))}</div></div>
       <button class="link" data-d="${i}" style="color:var(--bad)">Xoá</button></div>`).join('')
       : '<div class="mut small" style="padding:14px 0">Chưa có. Chọn tòa rồi bấm “Lưu nhóm này”.</div>';
+    const fx = D.buildings.filter(b => truePos(b.id));
+    $('fixSec').style.display = $('fixList').style.display = fx.length ? '' : 'none';
+    $('fixList').innerHTML = fx.map(b => `<div class="stop"><div><div class="id">${esc(b.id)}</div>
+      <div class="z">${S.pins[b.id] ? 'Bạn ghim' : `Học từ ${S.stops[b.id].length} lần giao`} · dời ${fmtDist(VgpTrack.distance(b.orig || [b.lat, b.lon], truePos(b.id)))}</div></div>
+      <button class="link" data-f="${esc(b.id)}" style="margin-left:auto;color:var(--bad)">Bỏ</button></div>`).join('');
     const nT = D.buildings.filter(b => b.type === 'thap_tang').length;
     $('dataInfo').textContent = `Dữ liệu ${D.version} · ${D.buildings.length} điểm${nT ? ` (${nT} dãy thấp tầng)` : ''} · App ${APP_VERSION}`;
     $('history').innerHTML = S.history.length ? S.history.slice(0, 8).map(h => `<div style="padding:4px 0">
       ${new Date(h.at).toLocaleDateString('vi-VN', {day: '2-digit', month: '2-digit'})} · ${h.mode === 'moto' ? 'Xe máy' : 'Đi bộ'} ·
       ${h.done}/${h.n} tòa · ${fmtDist(h.plan || 0)} · ${fmtMin(h.mins)}</div>`).join('') : 'Chưa có.';
   }
+  $('fixList').addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    ask(`Bỏ vị trí đã sửa của ${b.dataset.f}?`, 'App quay lại dùng vị trí gốc của bản đồ.', 'Bỏ', () => {
+      delete S.pins[b.dataset.f]; delete S.stops[b.dataset.f]; LS.set('pins', S.pins); LS.set('stops', S.stops); location.reload();
+    });
+  });
   $('presetList').addEventListener('click', e => {
     const b = e.target.closest('[data-d]'); if (!b) return;
     const p = S.presets[+b.dataset.d];
@@ -708,7 +801,7 @@
     $('benchOut').innerHTML = out.map(esc).join('<br>') + '<br><br>';
   };
   $('bExport').onclick = async () => {
-    const blob = new Blob([JSON.stringify({app: 'giao-vgp', presets: S.presets, settings: S.settings}, null, 2)], {type: 'application/json'});
+    const blob = new Blob([JSON.stringify({app: 'giao-vgp', presets: S.presets, settings: S.settings, pins: S.pins, stops: S.stops}, null, 2)], {type: 'application/json'});
     const name = `giao-vgp-${new Date().toISOString().slice(0, 10)}.json`;
     try {
       const f = new File([blob], name, {type: 'application/json'});
@@ -726,13 +819,16 @@
       const names = new Set(o.presets.map(p => p.name));
       S.presets = S.presets.filter(p => !names.has(p.name)).concat(o.presets.filter(p => p.name && Array.isArray(p.ids)));
       if (o.settings && o.settings.speed) S.settings = Object.assign({}, S.settings, o.settings);
-      LS.set('presets', S.presets); LS.set('settings', S.settings);
+      Object.assign(S.pins, o.pins || {});
+      for (const id in o.stops || {}) if (!(S.stops[id] || []).length) S.stops[id] = o.stops[id];
+      LS.set('presets', S.presets); LS.set('settings', S.settings); LS.set('pins', S.pins); LS.set('stops', S.stops);
+      applyPos(D.buildings.map(b => b.id));
       renderPresets(); renderSettings(); toast(`Đã khôi phục ${o.presets.length} nhóm`);
     }).catch(err => toast('Không khôi phục được: ' + err.message));
     e.target.value = '';
   };
-  $('bReset').onclick = () => ask('Xoá dữ liệu trên máy?', 'Xoá nhóm đã lưu, chuyến đang giao, lịch sử và cài đặt.', 'Xoá hết', () => {
-    ['mode', 'sel', 'presets', 'settings', 'route', 'trip', 'history'].forEach(LS.del); location.reload();
+  $('bReset').onclick = () => ask('Xoá dữ liệu trên máy?', 'Xoá nhóm đã lưu, chuyến đang giao, lịch sử, cài đặt và các vị trí sảnh đã sửa.', 'Xoá hết', () => {
+    ['mode', 'sel', 'presets', 'settings', 'route', 'trip', 'history', 'pins', 'stops'].forEach(LS.del); location.reload();
   });
 
   // ---------- Cập nhật dữ liệu ----------
@@ -761,6 +857,7 @@
     D.buildings.forEach((b, i) => IDX[b.id] = i);
     DEPOT = IDX[D.depot];
     prepareBase(D.map);
+    applyPos(D.buildings.map(b => b.id));
     S.settings = Object.assign({speed: Object.assign({}, D.defaults.speed_kmh), stopMin: D.defaults.stop_min, autoGate: true}, S.settings || {});
     [...S.sel].forEach(id => { if (!(id in IDX) || id === D.depot) S.sel.delete(id); });
     for (const o of [S.route, S.trip]) if (o) { o.start = o.start || D.depot; o.end = o.end || D.depot; }   // lộ trình lưu từ bản cũ

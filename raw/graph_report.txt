@@ -1,12 +1,14 @@
-BÁO CÁO MẠNG ĐƯỜNG – 2026-10-20 08:50
+BÁO CÁO MẠNG ĐƯỜNG – 2026-12-23 03:51
 
 Đường xe máy: 64.0 km (một chiều 11.3 km) · Đường đi bộ: 93.7 km
 Hiệu chỉnh tay: allow_ways=0, oneway_overrides=0, block_edges=0, add_edges=0
 
-[Xe máy] 4722 cạnh có hướng · sảnh liên thông: 71/71 · sạch
-[Đi bộ] 9728 cạnh có hướng · sảnh liên thông: 71/71 · sạch
+[Xe máy] 4724 cạnh có hướng · sảnh liên thông: 71/71 · sạch
+[Đi bộ] 9730 cạnh có hướng · sảnh liên thông: 71/71 · sạch
 
-Sảnh cách đường > 50 m: 1
+Sảnh cách đường > 50 m: 3
+    - MCP-D (Xe máy): 125.5 m
+    - MCP-D (Đi bộ): 125.5 m
     - S9.03 (Xe máy): 55.7 m
 
 CHI TIẾT KHOẢNG CÁCH GẮN SẢNH (m)
@@ -24,7 +26,7 @@ LUM-E         19.9    19.9
 MCP-A         24.8    24.8
 MCP-B         36.5    36.5
 MCP-C         34.3    34.3
-MCP-D         23.1    23.1
+MCP-D        125.5   125.5
 MCP-E         11.4    11.4
 BE1           13.4    13.4
 BE2            5.1     5.1
@@ -54,7 +56,7 @@ S8.02         17.7    17.7
 S8.03         23.4    23.4
 S9.01         23.1    14.4
 S9.02         30.9    22.1
-S9.03         55.7    47.5
+S9.03         55.7    48.1
 S10.01        21.4    21.4
 S10.02        16.2    16.2
 S10.03        18.7    18.7

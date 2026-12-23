@@ -74,7 +74,7 @@ nav .dot.on{display:flex}
 .offroute{width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--acc-soft);color:var(--acc);font-weight:600;font-size:14px}
 .link{color:var(--acc);font-weight:600;font-size:15px;padding:10px 4px}
 .link.mut{color:var(--mut);font-weight:500}
-.links{display:flex;justify-content:center;gap:28px;margin:8px 0 4px}
+.links{display:flex;justify-content:center;gap:24px;margin:8px 0 4px}
 
 /* điều khiển phân đoạn */
 .seg{display:flex;border-radius:12px;padding:3px;background:var(--soft)}
@@ -268,7 +268,7 @@ details[open] summary:after{transform:rotate(45deg)}
         <div class="next" id="tNext"></div>
         <button class="btn" id="bDone"></button>
         <button class="offroute" id="bOff" style="display:none">Bạn đang lệch tuyến · Tính lại đường</button>
-        <div class="links"><button class="link mut" id="bUndo">Hoàn tác</button><button class="link mut" id="bReplan">Tính lại đường</button></div>
+        <div class="links"><button class="link mut" id="bUndo">Hoàn tác</button><button class="link mut" id="bReplan">Tính lại đường</button><button class="link mut" id="bFix">Sửa vị trí</button></div>
         <div class="mapcard" id="mapTrip"></div>
         <div class="card sw" id="tripList"></div>
         <p class="mut small hint">Vuốt trái một tòa để bỏ, đường đi sẽ tính lại</p>
@@ -293,11 +293,13 @@ details[open] summary:after{transform:rotate(45deg)}
       <div class="card" id="presetList"></div>
       <details class="card">
         <summary>Nâng cao</summary>
-        <button class="plain" id="bExport">Sao lưu nhóm tòa ra file</button>
+        <button class="plain" id="bExport">Sao lưu ra file</button>
         <button class="plain" id="bImport">Khôi phục từ file</button>
         <input type="file" id="fImport" accept=".json,application/json" hidden>
         <button class="plain" id="bBench">Đo tốc độ tính</button>
         <div class="mut small" id="benchOut"></div>
+        <div class="sec" style="margin-left:0" id="fixSec">Vị trí sảnh đã sửa</div>
+        <div id="fixList"></div>
         <div class="sec" style="margin-left:0">Chuyến gần đây</div>
         <div id="history" class="mut small"></div>
         <div class="mut small" id="dataInfo" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"></div>
@@ -319,6 +321,7 @@ details[open] summary:after{transform:rotate(45deg)}
 <div id="toast"></div>
 <script src="solver.js"></script>
 <script src="track.js"></script>
+<script src="router.js"></script>
 <script src="map.js"></script>
 <script src="app.js"></script>
 </body>
