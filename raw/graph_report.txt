@@ -1,15 +1,18 @@
-BÁO CÁO MẠNG ĐƯỜNG – 2026-12-23 04:03
+BÁO CÁO MẠNG ĐƯỜNG – 2026-12-23 04:28
 
-Đường xe máy: 64.4 km (một chiều 11.3 km) · Đường đi bộ: 97.4 km
-Hiệu chỉnh tay: allow_ways=0, oneway_overrides=0, block_edges=0, add_edges=0
+Đường xe máy: 64.3 km (một chiều 11.3 km) · Đường đi bộ: 97.2 km
+Hiệu chỉnh tay: allow_ways=0, oneway_overrides=0, block_edges=8, add_edges=1
 
-[Xe máy] 4773 cạnh có hướng · sảnh liên thông: 71/71 · sạch
-[Đi bộ] 10516 cạnh có hướng · sảnh liên thông: 71/71 · sạch
+[Xe máy] 4767 cạnh có hướng · sảnh liên thông: 73/73 · sạch
+[Đi bộ] 10502 cạnh có hướng · sảnh liên thông: 73/73 · sạch
 
 Sảnh cách đường > 50 m: 3
     - GH5 (Xe máy): 56.4 m
     - OS1 (Xe máy): 63.0 m
     - OS1 (Đi bộ): 63.0 m
+
+Ghi chú khi áp dụng overrides.json:
+    - CẢNH BÁO add_edges[0] (lối xe vào sảnh S9.03 (theo bản vẽ tổng thể, OSM chưa có)): đầu mút 2 không chạm đường nào trong 15 m
 
 CHI TIẾT KHOẢNG CÁCH GẮN SẢNH (m)
 Mã          Xe máy   Đi bộ
@@ -56,7 +59,7 @@ S8.02         17.7    17.7
 S8.03         23.4    23.4
 S9.01         23.1    14.4
 S9.02         30.9    22.1
-S9.03         49.4    42.4
+S9.03          8.4     8.4
 S10.01        21.4    21.4
 S10.02        16.6    16.6
 S10.03        19.3    19.3
@@ -69,7 +72,7 @@ S1.03          7.0     7.0
 S1.05         15.9     9.8
 S1.06         13.7     3.3
 S1.07         20.6    20.6
-S2.01         30.1     5.4
+S2.01         10.4    10.4
 S2.02         10.5     3.9
 S2.03          7.1     7.1
 S2.05         21.5    21.5
@@ -84,6 +87,8 @@ BS7           27.7    18.7
 BS8           20.3    13.6
 BS9           17.6    10.8
 BS10          37.7    27.3
+Hầm S3.03      0.0     0.0
+Hầm S3.01      0.0     0.0
 
 Đường bị loại khỏi mạng (trong phạm vi): 8
     - highway=construction: 5

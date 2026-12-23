@@ -8,7 +8,8 @@ Cách chạy (từ thư mục gốc dự án), với file lấy từ app: Cài �
     python3 pipeline/06_apply_learned.py giao-vgp-2026-12-23.json --write  # ghi vào CSV
 Sau đó chạy: sh pipeline/build_all.sh
 
-Ghim tay được ưu tiên; không có thì lấy trung vị các lần bấm "Đã giao xong" (từ 3 lần, sai lệch giữa ≤ 25 m) – giống app.
+Ghim tay được ưu tiên; không có thì lấy trung vị các lần bấm "Đã giao xong" (từ 4 lần, các lần cách nhau ít,
+và lệch vị trí hiện tại từ 30 m – ít hơn thì chỉ là sai số GPS) – giống app.
 """
 
 import argparse
@@ -23,7 +24,7 @@ _spec = importlib.util.spec_from_file_location("s2", os.path.join(ROOT, "pipelin
 s2 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(s2)
 
-MIN_N, MAX_SPREAD, MAX_MOVE = 3, 25.0, 300.0
+MIN_N, MAX_SPREAD, MIN_MOVE, MAX_MOVE = 4, 15.0, 30.0, 300.0   # giống learnedPos trong app/router.js
 
 
 def gap(a, b):
@@ -54,6 +55,8 @@ def main():
             continue
         d = gap(p, (float(r["lobby_lat"]), float(r["lobby_lon"])))
         src = "ghim tay" if i in pins else f"{len(stops[i])} lần giao"
+        if i not in pins and d < MIN_MOVE:
+            continue
         if d > MAX_MOVE:
             print(f"BỎ QUA {i}: dời {d:.0f} m, quá xa ({src})")
             continue

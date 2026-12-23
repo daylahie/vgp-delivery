@@ -68,7 +68,20 @@
     reset() { this.since = null; }
   }
 
-  const api = {distance, bearing, project, split, OffRoute};
+  /**
+   * Vị trí đứng yên chính xác hơn một lần định vị: trung bình các lần trong windowMs gần nhất, cách lần cuối ≤ radius mét,
+   * lần nào sai số nhỏ thì nặng ký hơn. fixes = [{lat, lon, acc, t}], cũ → mới. Trả về {lat, lon, acc, n} hoặc null.
+   */
+  function steady(fixes, now, windowMs = 15000, radius = 25) {
+    const last = fixes[fixes.length - 1];
+    if (!last || now - last.t > windowMs) return null;
+    const use = fixes.filter(f => now - f.t <= windowMs && distance([f.lat, f.lon], [last.lat, last.lon]) <= radius);
+    let w = 0, lat = 0, lon = 0;
+    use.forEach(f => { const k = 1 / Math.pow(Math.max(3, f.acc), 2); w += k; lat += f.lat * k; lon += f.lon * k; });
+    return {lat: lat / w, lon: lon / w, acc: Math.min(...use.map(f => f.acc)), n: use.length};
+  }
+
+  const api = {distance, bearing, project, split, steady, OffRoute};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VgpTrack = api;
 })(typeof self !== 'undefined' ? self : this);

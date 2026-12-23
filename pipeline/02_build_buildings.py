@@ -39,7 +39,7 @@ DEPOT_ID = "S3.03"
 COLUMNS = ["id", "name", "zone", "type", "lobby_lat", "lobby_lon", "aliases", "note",
            "is_depot", "lobby_src", "verified"]
 SRC_VALUES = ("osm_sanh", "osm_diem", "uoc_luong", "thu_cong", "ban_ve")   # ban_ve: lối vào trên bản vẽ mặt bằng
-TYPE_VALUES = ("cao_tang", "thap_tang")
+TYPE_VALUES = ("cao_tang", "thap_tang", "ham")   # ham: miệng dốc hầm xe, chỉ dùng làm điểm đi/về
 
 KNOWN_PREFIX = {"S", "BE", "BS", "GH", "OS"}
 # Khối nhà OSM chưa gắn tên nhưng đã xác định được mã (đối chiếu hình dáng với nguồn công khai):
@@ -409,7 +409,7 @@ def write_csv(path, rows):
 
 
 def keep_row(r):
-    return r["verified"] == "1" or r["lobby_src"] == "thu_cong" or r["type"] == "thap_tang"
+    return r["verified"] == "1" or r["lobby_src"] == "thu_cong" or r["type"] in ("thap_tang", "ham")
 
 
 # ---------------------------------------------------------------------------
