@@ -112,6 +112,9 @@ Khi bấm "Bắt đầu giao" app bật GPS (tắt ngay khi kết thúc chuyến
 Khoảng cách còn lại tính theo đường đi thật, phần đã đi của chặng tô xám, lệch tuyến hơn 40 m liên tục 10 giây thì gợi ý
 "Tính lại đường", cách sảnh dưới 25 m thì nút "Đã giao xong" sáng lên và rung nhẹ (không tự đánh dấu đã giao).
 Bản đồ toàn màn hình tự bám theo vị trí và giữ sáng màn hình khi đang giao. Vị trí chỉ dùng trên máy, không lưu và không gửi đi đâu.
+Đang ở sát tuyến thì chấm được đặt lên đúng mặt đường: trong mô phỏng với GPS trôi cỡ 10 m, sai số trung vị giảm từ khoảng 10 m
+còn 5–6 m. Tuyến chạy qua một chỗ hai lần cũng không bị nhảy nhánh. Sai số trên 35 m hoặc mất tín hiệu thì bản đồ hiện nhãn báo.
+Tới sảnh thì bản đồ toàn màn hình có sẵn nút "Đã giao …"; bấm nhầm thì có "Hoàn tác" ngay trong thông báo.
 Tính toán nằm ở `app/track.js`. `app/router.js` tìm đường ngay trên máy từ đúng vị trí GPS (tính lại đường, lệch tuyến, sảnh vừa sửa).
 
 ## Giai đoạn 8 – Đưa lên iPhone (GitHub Pages)
@@ -130,6 +133,6 @@ Lần đầu:
 4. Link app: `https://<tài-khoản>.github.io/vgp-delivery/`
 5. iPhone: mở link bằng **Safari** → nút Chia sẻ → **Thêm vào MH chính**. Mở app từ màn hình chính một lần khi có mạng; sau đó chạy offline.
 
-Cập nhật dữ liệu (sửa sảnh, chặn đường…): sửa `data/buildings.csv` / `data/overrides.json` → `sh pipeline/build_all.sh` → `git add -A && git commit -m "Cập nhật" && git push`. Lần mở app kế tiếp có mạng sẽ hiện thanh "Có dữ liệu mới – chạm để cập nhật".
+Cập nhật dữ liệu (sửa sảnh, chặn đường…): sửa `data/buildings.csv` / `data/overrides.json` → `sh pipeline/build_all.sh` → `git add -A && git commit -m "Cập nhật" && git push`. Lần mở app kế tiếp có mạng sẽ hiện thanh "Có dữ liệu mới – chạm để cập nhật". Khi đổi code app thì tăng `APP_VERSION` (`app/app.js`) và `VER` (`app/sw.js`); app hiện thanh "Có bản mới · chạm để cập nhật".
 
 Sửa giao diện (app.js, index.html…): tăng `VER` trong `app/sw.js` trước khi push để iPhone tải bản mới.

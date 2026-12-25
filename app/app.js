@@ -1,7 +1,7 @@
 /* Giao VGP – giao diện. Dữ liệu: data/data.json (sinh bởi pipeline/04_build_matrix.py) */
 (function () {
   'use strict';
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.7.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
@@ -45,12 +45,19 @@
     const m = min % 60;
     return `${Math.floor(min / 60)} giờ${m ? ' ' + m + ' phút' : ''}`;
   }
+  // quãng đường đang chạy: làm tròn 10 m để số không nhảy liên tục
+  const fmtLive = m => fmtDist(m > 100 ? Math.round(m / 10) * 10 : m);
   const travelMin = (m, mode) => m / 1000 / S.settings.speed[mode] * 60;
   const B = id => D.buildings[IDX[id]];
   const dist = (mode, a, b) => D.modes[mode].dist[IDX[a]][IDX[b]];
 
-  function toast(msg, ms = 2400) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  function toast(msg, ms = 2400, act) {   // act = {label, fn}: nút bấm ngay trong thông báo, vd. Hoàn tác
+    const t = $('toast'); t.textContent = msg; t.classList.toggle('act', !!act); t.classList.add('on');
+    if (act) {
+      const b = document.createElement('button'); b.textContent = act.label;
+      b.onclick = () => { t.classList.remove('on'); act.fn(); };
+      t.appendChild(b);
+    }
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
   }
   function sheet(html, mount) { $('toast').classList.remove('on'); $('sheet').innerHTML = html; $('modal').classList.add('on'); if (mount) mount($('sheet')); }
@@ -134,14 +141,22 @@
   }
 
   // ---------- Điều hướng ----------
-  function show(sid) {
+  // Mỗi tab nhớ chỗ đang cuộn; chạm lại tab đang mở thì cuộn lên đầu.
+  const scroller = document.querySelector('main'), scrolls = {};
+  let tab = 's-pick';
+  function show(sid, top) {
+    if (sid !== tab) scrolls[tab] = scroller.scrollTop;
+    const same = sid === tab; tab = sid;
+    document.body.classList.toggle('pick', sid === 's-pick');
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === sid));
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.s === sid));
-    document.querySelector('main').scrollTop = 0;
     if (sid === 's-go') renderGo();
     if (sid === 's-set') renderSettings();
+    if (top || !same) scroller.scrollTop = top ? 0 : scrolls[sid] || 0;
   }
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.s));
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    if (b.dataset.s === tab) scroller.scrollTo({top: 0, behavior: 'smooth'}); else show(b.dataset.s);
+  });
 
   // ---------- Bản đồ ----------
   const mini = {};
@@ -154,7 +169,7 @@
   // Khi đang giao: khoảng cách còn lại tính theo đường đi thật, phần đã đi của chặng tô xám,
   // lệch tuyến thì gợi ý tính lại, tới gần sảnh thì nút "Đã giao xong" sáng lên.
   const OFF_ROUTE_M = 40, NEAR_M = 25, STALE_MS = 15000;
-  let gpsWatch = null, gpsPos = null, fixes = [], gpsAnchor = null, follow = false, staleTimer = null, wakeLock = null;
+  let gpsWatch = null, gpsPos = null, gpsShown = null, fixes = [], gpsAnchor = null, follow = false, staleTimer = null, wakeLock = null;
   let tripRd = null, live = null, nearKey = null;   // dữ liệu tuyến chuyến đang giao; tình trạng so với tuyến
   const offWatch = new VgpTrack.OffRoute(OFF_ROUTE_M, 10000);
   const allMaps = () => Object.values(mini).concat(full ? [full] : []);
@@ -164,18 +179,31 @@
 
   function startGps() {
     if (gpsWatch !== null || !('geolocation' in navigator)) return;
+    watchGps();
+    staleTimer = setInterval(() => {
+      if (gpsPos) allMaps().forEach(m => m.setGpsStale(Date.now() - gpsPos.t > STALE_MS));
+      gpsFlag();
+    }, 3000);
+  }
+  function watchGps() {
+    if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
     gpsWatch = navigator.geolocation.watchPosition(onFix, err => {
       // Mất tín hiệu tạm thời (giữa các tòa cao, trong hầm) thì cứ chờ, máy sẽ tự cập nhật lại.
       if (err.code !== 1) return;
       stopGps();
       toast('Chưa cho phép định vị. Vào Cài đặt của máy → trình duyệt → Vị trí để bật.', 4000);
-    }, {enableHighAccuracy: true, maximumAge: 2000});
-    staleTimer = setInterval(() => { if (gpsPos) allMaps().forEach(m => m.setGpsStale(Date.now() - gpsPos.t > STALE_MS)); }, 5000);
+    }, {enableHighAccuracy: true, maximumAge: 1000});
+  }
+  // Nhãn nhỏ trên bản đồ, chỉ hiện khi vị trí không đáng tin
+  function gpsFlag() {
+    const old = gpsPos && Date.now() - gpsPos.t > STALE_MS;
+    const txt = !S.trip || gpsWatch === null || !gpsPos ? '' : old ? 'Mất tín hiệu GPS' : gpsPos.acc > 35 ? `GPS yếu · sai số ${Math.round(gpsPos.acc)} m` : '';
+    document.querySelectorAll('.gps').forEach(e => { e.classList.toggle('on', !!txt); if (txt && e.textContent !== txt) e.textContent = txt; });
   }
   function stopGps() {
     if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
     clearInterval(staleTimer);
-    gpsWatch = staleTimer = null; gpsPos = gpsAnchor = null; fixes = []; follow = false; live = null; offWatch.reset();
+    gpsWatch = staleTimer = null; gpsPos = gpsShown = gpsAnchor = null; fixes = []; follow = false; if (full) full.setFollow(false); gpsFlag(); live = null; offWatch.reset();
     $('fullLocate').classList.remove('follow');
     allMaps().forEach(m => m.setGps(null));
     refreshTripUi();
@@ -188,22 +216,19 @@
     let heading = gpsPos ? gpsPos.heading : null, moved = gpsPos ? gpsPos.moved : now;
     if (c.heading != null && !isNaN(c.heading) && c.speed != null && c.speed > 0.8) { heading = c.heading; moved = now; gpsAnchor = here; }
     else if (!gpsAnchor) gpsAnchor = here;
-    else if (VgpTrack.distance(gpsAnchor, here) >= 6) { heading = VgpTrack.bearing(gpsAnchor, here); moved = now; gpsAnchor = here; }
+    else if (VgpTrack.distance(gpsAnchor, here) >= Math.max(6, Math.min(20, c.accuracy * .8))) { heading = VgpTrack.bearing(gpsAnchor, here); moved = now; gpsAnchor = here; }
     else if (now - moved > 8000) heading = null;
     const first = !gpsPos;
     gpsPos = {lat: c.latitude, lon: c.longitude, acc: c.accuracy, heading, moved, t: now};
     fixes = fixes.filter(f => now - f.t < 20000).concat([gpsPos]);
-    allMaps().forEach(m => m.setGps(gpsPos));
-    if (follow && full && fullOpen()) full.centerOn(gpsPos.lat, gpsPos.lon, 1.2, !first);
     updateLive(first);
+    gpsFlag();
   }
   function setFollow(on) {
     follow = on;
     $('fullLocate').classList.toggle('follow', on);
-    if (on) {
-      if (gpsPos && full) full.centerOn(gpsPos.lat, gpsPos.lon, 1.2, true);
-      else toast('Đang tìm vị trí…');
-    }
+    if (full) full.setFollow(on, 1.2);
+    if (on && !gpsPos) toast('Đang tìm vị trí…');
     syncGps(); updateWake();
   }
   $('fullLocate').onclick = () => setFollow(!follow);
@@ -218,24 +243,35 @@
       } else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
     } catch (e) { wakeLock = null; }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') updateWake(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    updateWake();
+    // iPhone hay ngừng định vị khi app chạy nền: mở lại mà vị trí đã cũ thì xin định vị lại từ đầu
+    if (gpsWatch !== null && (!gpsPos || Date.now() - gpsPos.t > 6000)) watchGps();
+    checkApp();
+  });
 
   // So vị trí với chặng đang đi
   function updateLive(first) {
-    live = null;
+    live = null; gpsShown = gpsPos;
     if (S.trip && gpsPos && tripRd) {
       const st = tripState(), k = tripRd.legState.indexOf('next'), here = [gpsPos.lat, gpsPos.lon];
       const target = B(st.next || S.trip.end), toTarget = VgpTrack.distance(here, [target.lat, target.lon]);
-      const pr = k >= 0 && tripRd.legs[k].length > 1 ? VgpTrack.project(tripRd.legs[k], here) : null;
+      // chiếu lên chặng đang đi, nối tiếp từ lần trước (tuyến chạy qua một chỗ hai lần cũng không bị nhảy nhánh)
+      const last = tripRd.at, hint = last && last.k === k && gpsPos.t - last.t < 30000 ? {along: last.along, slack: 20 + (gpsPos.t - last.t) / 1000 * 15} : null;
+      const pr = k >= 0 && tripRd.legs[k].length > 1 ? VgpTrack.project(tripRd.legs[k], here, hint) : null;
       const onRoute = !!pr && pr.dist <= OFF_ROUTE_M;
+      tripRd.at = onRoute ? {k, along: pr.along, t: gpsPos.t} : null;
+      if (onRoute) gpsShown = VgpTrack.match(gpsPos, pr, tripRd.legs[k], S.trip.mode === 'moto' ? 30 : 15);
       live = {
         proj: onRoute ? pr : null,
         // trên tuyến: phần còn lại của chặng; ngoài tuyến: tìm đường mới từ chỗ đang đứng (không có mạng đường thì chim bay)
         remain: onRoute ? Math.max(0, pr.total - pr.along) : routedDist(here, [target.lat, target.lon], toTarget),
         toTarget, near: toTarget <= Math.max(NEAR_M, Math.min(gpsPos.acc, 40)),   // GPS kém thì nới vùng "tới nơi"
-        off: offWatch.update(pr ? pr.dist : 0, gpsPos.t) && toTarget > 60,   // xa tuyến liên tục, và chưa tới nơi
+        off: offWatch.update(pr ? pr.near : 0, gpsPos.t) && toTarget > 60,   // xa tuyến liên tục, và chưa tới nơi
       };
     } else offWatch.reset();
+    allMaps().forEach(m => m.setGps(gpsShown));
     refreshTripUi(first);
   }
   function routedDist(a, b, fallback) {
@@ -253,10 +289,12 @@
   function refreshTripUi(first) {
     if (!S.trip || !tripRd) { renderNextPill(); return; }
     const st = tripState(), pd = progressData();
-    if ($('tDist')) $('tDist').textContent = fmtDist(live ? live.remain : legDist(st));
+    if ($('tDist')) $('tDist').textContent = live ? fmtLive(live.remain) : fmtDist(legDist(st));
     $('bOff').style.display = live && live.off ? 'block' : 'none';
     const key = (st.next || 'end') + ':' + S.trip.done.length, near = !!(live && live.near);
     $('bDone').classList.toggle('near', near);
+    $('fullDone').textContent = st.next ? `Đã giao ${st.next}` : 'Kết thúc chuyến';
+    $('fullDone').classList.toggle('on', near);
     if (near && nearKey !== key) { nearKey = key; if (navigator.vibrate) navigator.vibrate(60); }
     else if (!near && live && live.toTarget > NEAR_M * 2.5) nearKey = null;
     fullData = pd;
@@ -274,7 +312,7 @@
     } else {
       pill.dataset.off = '';
       const d = live ? live.remain : fullData.nextLeg;
-      pill.innerHTML = `<span class="lbl">Tiếp theo</span><b>${esc(id)}</b>${d != null ? `<span class="d">${fmtDist(d)}</span>` : ''}`;
+      pill.innerHTML = `<span class="lbl">Tiếp theo</span><b>${esc(id)}</b>${d != null ? `<span class="d">${fmtLive(d)}</span>` : ''}`;
     }
     pill.classList.add('on');
   }
@@ -309,27 +347,28 @@
     fullData = data;
     const m = mini[key];
     m.setRoute(data);
-    m.setGps(gpsPos);
-    requestAnimationFrame(() => { m.resize(); m.fitRoute(); });
+    if (!gpsPos) m.setGps(null);
+    if (!m.w || key === 'plan') { m.resize(); m.fitRoute(); }   // bản đồ chuyến đang giao tự canh khung trong refreshTripUi
   }
   function openFull(data) {
     if (!data) return;
     $('full').classList.add('on');
     if (!full) full = new VgpMap($('full'), {interactive: true, onUserMove: () => { if (follow) setFollow(false); }});
+    Object.values(mini).forEach(m => m.pause(true));   // bản đồ nhỏ đang bị che thì khỏi vẽ
+    full.pause(false);
     full.setRoute(data);
-    full.setGps(gpsPos);
+    full.setGps(gpsShown);
     history.pushState({full: 1}, '');
+    full.fitRoute();
     if (S.trip) setFollow(true);   // đang giao: tự bám theo vị trí của mình
-    requestAnimationFrame(() => {
-      full.resize();
-      if (follow && gpsPos) full.centerOn(gpsPos.lat, gpsPos.lon, 1.2); else full.fitRoute();
-    });
     updateWake();
     renderNextPill();
   }
   function closeFull() {
     $('full').classList.remove('on'); $('fullNext').classList.remove('on');
     follow = false; $('fullLocate').classList.remove('follow');
+    if (full) { full.setFollow(false); full.pause(true); }
+    Object.values(mini).forEach(m => m.pause(false));
     syncGps(); updateWake();
   }
   $('fullClose').onclick = () => { closeFull(); if (history.state && history.state.full) history.back(); };
@@ -359,15 +398,26 @@
       const open = q || S.open.has(zone);
       html += `<div class="zone${open ? '' : ' closed'}" data-z="${esc(zone)}">
         <div class="zone-h"><span class="car"></span>${esc(zone)}<span class="cnt${nSel ? ' has' : ''}">${nSel ? nSel + ' / ' : ''}${list.length}</span></div>
-        <div class="items">` +
+        <div class="items"><div>` +
         items.map(b => `<div class="item${S.sel.has(b.id) ? ' on' : ''}" data-id="${esc(b.id)}"><span class="ck"></span>
           <div><div class="id">${esc(b.id)}</div>${b.name && b.name !== 'Tòa ' + b.id ? `<div class="nm">${esc(b.name)}</div>` : ''}</div></div>`).join('') +
-        `<button class="all">${allOn ? 'Bỏ chọn cả khu' : 'Chọn cả khu'}</button></div></div>`;
+        `<button class="all">${allOn ? 'Bỏ chọn cả khu' : 'Chọn cả khu'}</button></div></div></div>`;
     }
     $('zones').innerHTML = html || '<div class="empty"><b>Không tìm thấy</b>Thử gõ mã khác, vd. S3.03</div>';
+    syncPick();
+  }
+  // Cập nhật phần đổi khi chọn/bỏ chọn, không dựng lại danh sách: dòng đang chạm không bị nhảy chỗ
+  function syncPick() {
+    for (const [zone, list] of zonesOf()) {
+      const z = document.querySelector(`.zone[data-z="${CSS.escape(zone)}"]`); if (!z) continue;
+      const rows = [...z.querySelectorAll('.item')], k = list.filter(b => S.sel.has(b.id)).length, cnt = z.querySelector('.cnt');
+      rows.forEach(r => r.classList.toggle('on', S.sel.has(r.dataset.id)));
+      cnt.textContent = (k ? k + ' / ' : '') + list.length; cnt.classList.toggle('has', !!k);
+      z.querySelector('.all').textContent = rows.every(r => S.sel.has(r.dataset.id)) ? 'Bỏ chọn cả khu' : 'Chọn cả khu';
+    }
     const n = S.sel.size;
     $('selInfo').textContent = n ? `Đã chọn ${n} tòa` : 'Chưa chọn tòa nào';
-    $('bClear').style.visibility = n ? 'visible' : 'hidden';
+    $('selActs').style.visibility = n ? 'visible' : 'hidden';
     $('selTray').innerHTML = [...S.sel].sort((a, b) => IDX[a] - IDX[b])
       .map(id => `<button class="chip" data-id="${esc(id)}" aria-label="Bỏ chọn ${esc(id)}">${esc(id)}<span class="x">×</span></button>`).join('');
     $('bSolve').disabled = !n;
@@ -387,19 +437,24 @@
     } else if (e.target.closest('.zone-h')) {
       S.open.has(zone) ? S.open.delete(zone) : S.open.add(zone);
     } else return;
+    if (e.target.closest('.zone-h')) { if (!norm($('q').value)) z.classList.toggle('closed', !S.open.has(zone)); return; }
     LS.set('sel', [...S.sel]);
-    renderPick();
+    syncPick();
+    const tray = $('selTray'), id = (e.target.closest('.item') || {dataset: {}}).dataset.id, c = id && S.sel.has(id) && tray.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (c) tray.scrollTo({left: c.offsetLeft - tray.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth'});
   });
   $('selTray').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
-    S.sel.delete(c.dataset.id); LS.set('sel', [...S.sel]); renderPick();
+    S.sel.delete(c.dataset.id); LS.set('sel', [...S.sel]); syncPick();
   });
   $('q').addEventListener('input', renderPick);
-  $('bClear').onclick = () => { S.sel.clear(); LS.set('sel', []); renderPick(); };
+  $('bClear').onclick = () => {
+    const old = [...S.sel]; S.sel.clear(); LS.set('sel', []); syncPick();
+    toast(`Đã bỏ chọn ${old.length} tòa`, 4000, {label: 'Hoàn tác', fn: () => { S.sel = new Set(old.concat([...S.sel])); LS.set('sel', [...S.sel]); syncPick(); }});
+  };
 
   function renderPresets() {
     const chips = S.presets.map((p, i) => `<button class="chip" data-p="${i}">${esc(p.name)}</button>`);
-    if (S.sel.size) chips.push('<button class="chip" id="pAdd" style="color:var(--acc)">+ Lưu nhóm này</button>');
     $('presets').innerHTML = chips.join('');
     $('presets').style.display = chips.length ? 'flex' : 'none';
   }
@@ -408,8 +463,10 @@
     if (c.dataset.p != null) {
       const p = S.presets[+c.dataset.p];
       S.sel = new Set(p.ids.filter(id => id in IDX && isTower(B(id))));
-      LS.set('sel', [...S.sel]); renderPick(); toast(`Đã chọn nhóm “${p.name}”`);
-    } else if (c.id === 'pAdd') {
+      LS.set('sel', [...S.sel]); syncPick(); toast(`Đã chọn nhóm “${p.name}”`);
+    }
+  });
+  $('pAdd').onclick = () => {
       sheet(`<h3>Lưu nhóm ${S.sel.size} tòa</h3><p class="mut">Lần sau chỉ cần chạm một lần để chọn lại.</p>
         <input type="text" id="pName" placeholder="Tên nhóm, vd. Ca sáng" maxlength="30" style="margin-bottom:14px">
         <button class="btn" id="mOk">Lưu</button><button class="btn ghost" id="mNo">Thôi</button>`, el => {
@@ -421,8 +478,7 @@
           LS.set('presets', S.presets); closeSheet(); renderPresets(); toast('Đã lưu nhóm');
         };
       });
-    }
-  });
+  };
 
   async function computeRoute(mode, ids) {
     try {
@@ -438,7 +494,7 @@
       if (S.trip) finishTrip();
       $('bSolve').disabled = true; $('bSolve').textContent = 'Đang tính…';
       await computeRoute(S.mode, ids);
-      renderPick(); show('s-go');
+      renderPick(); show('s-go', true);
     };
     if (S.trip && S.trip.done.length < S.trip.order.length) ask('Đang có chuyến giao dở', 'Tính lộ trình mới sẽ kết thúc chuyến hiện tại.', 'Tính lộ trình mới', go);
     else go();
@@ -495,7 +551,11 @@
     };
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
-    root.addEventListener('click', e => { const a = e.target.closest('.swipe-act'); if (a) onRemove(a.closest('.swipe').dataset.id); });
+    root.addEventListener('click', e => { const a = e.target.closest('.swipe-act'); if (!a) return;
+      const w = a.closest('.swipe'); if (w.classList.contains('gone')) return;
+      w.style.height = w.offsetHeight + 'px'; w.offsetHeight; w.classList.add('gone');   // dòng co lại rồi mới bỏ
+      setTimeout(() => onRemove(w.dataset.id), 200);
+    });
   }
 
   function renderPlan() {
@@ -550,7 +610,7 @@
   $('bStart').onclick = () => {
     S.trip = {mode: S.route.mode, order: S.route.order.slice(), done: [], started: Date.now(), plan: S.route.cost,
       start: S.route.start, end: S.route.end};
-    LS.set('trip', S.trip); renderGo(); document.querySelector('main').scrollTop = 0;
+    LS.set('trip', S.trip); renderGo(); scroller.scrollTop = 0;
     syncGps();
   };
 
@@ -568,6 +628,9 @@
   }
   function renderTrip() {
     const st = tripState(), T = st.T, n = T.order.length, k = T.done.length;
+    const cardKey = st.next || 'end', card = $('tNext');
+    if (card.dataset.k && card.dataset.k !== cardKey) { card.classList.remove('swap'); card.offsetWidth; card.classList.add('swap'); }
+    card.dataset.k = cardKey;
     $('tProg').textContent = `${k}/${n}`;
     $('tBar').style.width = (n ? k / n * 100 : 0) + '%';
     $('bFix').style.display = router(T.mode) && (st.next || k) ? '' : 'none';
@@ -648,18 +711,25 @@
       draw();
     });
   };
-  $('bDone').onclick = () => {
+  let doneAt = 0;
+  function markDone() {
+    if (Date.now() - doneAt < 700) return;   // lỡ chạm hai lần liền thì chỉ tính một tòa
     const st = tripState();
-    if (!st.next) return endTrip();
+    if (!st.next) { if (fullOpen()) $('fullClose').onclick(); return endTrip(); }
+    doneAt = Date.now();
     recordStop(st.next);
     S.trip.done.push(st.next); LS.set('trip', S.trip);
     if (navigator.vibrate) navigator.vibrate(30);
     renderGo();
-  };
-  $('bUndo').onclick = () => {
+    toast(`Đã giao ${st.next}`, 4000, {label: 'Hoàn tác', fn: undoDone});
+  }
+  function undoDone() {
     if (!S.trip || !S.trip.done.length) return;
+    doneAt = 0;
     const id = S.trip.done.pop(); unrecordStop(id); LS.set('trip', S.trip); renderGo(); toast(`Đã trả lại ${id}`);
-  };
+  }
+  $('bDone').onclick = $('fullDone').onclick = markDone;
+  $('bUndo').onclick = undoDone;
   $('bReplan').onclick = () => {
     const st = tripState();
     sheet(`<h3>Tính lại đường</h3><p class="mut">Sắp xếp lại ${st.left.length} tòa còn lại cho ngắn nhất.</p>
@@ -692,7 +762,7 @@
       D.buildings.forEach(b => { const d = Math.hypot(b.lat - la, (b.lon - lo) * kx); if (d < bd) { bd = d; best = b.id; } });
       replanFrom(best);
     };
-    if (gpsPos && Date.now() - gpsPos.t < 30000) return go(gpsPos.lat, gpsPos.lon, gpsPos.heading);
+    if (gpsPos && Date.now() - gpsPos.t < 30000) { const g = gpsShown || gpsPos; return go(g.lat, g.lon, gpsPos.heading); }
     toast('Đang tìm vị trí…');
     navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude),
       () => toast('Không lấy được vị trí. Hãy cho phép định vị trong Cài đặt của máy.', 3500),
@@ -758,7 +828,7 @@
     $('presetList').innerHTML = S.presets.length ? S.presets.map((p, i) => `<div class="stop"><div style="flex:1;min-width:0">
       <div class="id">${esc(p.name)}</div><div class="z" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.ids.join(', '))}</div></div>
       <button class="link" data-d="${i}" style="color:var(--bad)">Xoá</button></div>`).join('')
-      : '<div class="mut small" style="padding:14px 0">Chưa có. Chọn tòa rồi bấm “Lưu nhóm này”.</div>';
+      : '<div class="mut small" style="padding:14px 0">Chưa có. Chọn tòa rồi bấm “Lưu nhóm”.</div>';
     const fx = D.buildings.filter(b => truePos(b.id));
     $('fixSec').style.display = $('fixList').style.display = fx.length ? '' : 'none';
     $('fixList').innerHTML = fx.map(b => `<div class="stop"><div><div class="id">${esc(b.id)}</div>
@@ -839,6 +909,19 @@
   });
 
   // ---------- Cập nhật dữ liệu ----------
+  // Bản app mới đã tải xong ở nền: mời chạm để dùng ngay, không phải đóng mở lại app
+  let swReg = null, checkedAt = 0;
+  function checkApp() { if (swReg && navigator.onLine && Date.now() - checkedAt > 3600e3) { checkedAt = Date.now(); swReg.update().catch(() => {}); } }
+  function registerApp() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    let had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had) { had = true; return; }   // lần cài đầu tiên
+      const bar = $('update');
+      bar.textContent = 'Có bản mới · chạm để cập nhật'; bar.classList.add('on'); bar.onclick = () => location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(r => { swReg = r; checkedAt = Date.now(); }).catch(() => {});
+  }
   async function checkUpdate() {
     if (!navigator.onLine || !('caches' in window)) return;
     try {
@@ -872,7 +955,7 @@
     renderPick();
     $('tripDot').classList.toggle('on', !!S.trip);
     if (S.trip) { $('tripDot').textContent = S.trip.order.length - S.trip.done.length || '✓'; show('s-go'); syncGps(); }
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    registerApp();
     setTimeout(checkUpdate, 1500);
   }
   init();
